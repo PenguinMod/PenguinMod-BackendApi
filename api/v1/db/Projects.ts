@@ -115,7 +115,7 @@ export class Projects {
         if (!priv) {
             await this.manager.users.addToFeed(
                 author,
-                remix !== "0" ? "remix" : "upload",
+                remix !== "0" && remix !== "" ? "remix" : "upload",
                 id,
             );
         }
