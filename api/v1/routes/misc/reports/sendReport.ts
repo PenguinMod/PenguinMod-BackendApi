@@ -1,6 +1,6 @@
 import type { Application } from "express";
 import type { Utils } from "../../../../../index";
-import { requireAuth } from "../../../../../utils/auth";
+import { AuthHeaderSchema, requireAuth } from "../../../../../utils/auth";
 import {
     makeUsername,
     projectId,
@@ -9,24 +9,71 @@ import {
     UserId,
 } from "../../../db/new-types";
 import { sendMultiReportLog, sendReportLog } from "../../../../../utils/logs";
+import { RouteConfig } from "@asteasolutions/zod-to-openapi";
+import { z } from "zod";
+import { ProjectIdSchema, ReportTypeSchema } from "../../../db/types";
+import { validate } from "../../../../../utils/validate";
+
+const ErrorMessageSchema = z.object({
+    error: z.enum(["User not found", "Project not found"]),
+});
+type ErrorMessage = z.infer<typeof ErrorMessageSchema>;
+
+export const endpoint = {
+    method: "post",
+    path: "/api/v1/reports/sendReport",
+    summary: "Send a report",
+    tags: ["Reports"],
+    request: {
+        body: {
+            content: {
+                "application/json": {
+                    schema: z.object({
+                        report: z.string(),
+                        target: z.union([
+                            z
+                                .string()
+                                .meta({ description: "Username of a user" }),
+                            ProjectIdSchema,
+                        ]),
+                        type: ReportTypeSchema,
+                    }),
+                },
+            },
+        },
+        headers: AuthHeaderSchema,
+    },
+    responses: {
+        404: {
+            description: "TargetNotFound",
+            content: {
+                "application/json": {
+                    schema: ErrorMessageSchema,
+                },
+            },
+        },
+        200: {
+            content: {
+                "application/json": {
+                    schema: z.object({ success: z.literal(true) }),
+                },
+            },
+        },
+    },
+} satisfies RouteConfig;
 
 export default function (app: Application, utils: Utils): void {
     app.post(
-        "/api/v1/reports/sendReport",
+        endpoint.path,
         ...requireAuth(utils.manager.auth),
+        validate(endpoint.request),
         async function (req, res) {
-            const packet = req.body;
-
             const username = res.locals.login.username;
             const reporterID = res.locals.login.id;
 
-            const report = String(packet.report);
-            let target = String(packet.target).toLowerCase();
-            const type = String(packet.type);
-
-            if (!report || !type) {
-                return res.status(400).json({ error: "Invalid request" });
-            }
+            const report = res.locals.valid.body.report;
+            let target = res.locals.valid.body.target;
+            const type = res.locals.valid.body.type;
 
             let targetID: UserId | ProjectId;
 
@@ -36,9 +83,9 @@ export default function (app: Application, utils: Utils): void {
                         makeUsername(target),
                     );
                     if (!data) {
-                        return res
-                            .status(404)
-                            .json({ error: "User not found" });
+                        return res.status(404).json({
+                            error: "User not found",
+                        } satisfies ErrorMessage);
                     }
                     targetID = data.id;
                     break;
@@ -50,16 +97,14 @@ export default function (app: Application, utils: Utils): void {
                             targetID,
                         );
                     if (!meta) {
-                        return res
-                            .status(404)
-                            .json({ error: "Project not found" });
+                        return res.status(404).json({
+                            error: "Project not found",
+                        } satisfies ErrorMessage);
                     }
 
                     target = meta.title;
                     break;
                 }
-                default:
-                    return res.status(400).json({ error: "InvalidType" });
             }
 
             if (

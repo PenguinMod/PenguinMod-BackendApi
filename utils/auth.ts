@@ -129,3 +129,7 @@ export function parseBirthday(birthday: string): string | null {
 export const AuthHeaderSchema = z.object({
     Authorization: z.templateLiteral(["Bearer ", z.string()]),
 });
+
+export const MaybeAuthHeaderSchema = z.object({
+    Authorization: z.templateLiteral(["Bearer ", z.string()]),
+});

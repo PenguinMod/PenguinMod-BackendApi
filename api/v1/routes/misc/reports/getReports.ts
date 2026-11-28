@@ -1,6 +1,6 @@
 import type { Application } from "express";
 import type { Utils } from "../../../../../index";
-import { requireAuth } from "../../../../../utils/auth";
+import { AuthHeaderSchema, requireAuth } from "../../../../../utils/auth";
 import {
     ExtReport,
     ProjectIdSchema,
@@ -20,7 +20,10 @@ export const ReportResponseSchema = z
             username: UsernameSchema,
             id: UserIdSchema,
         }),
-        target: z.string(),
+        target: z.union([
+            UsernameSchema,
+            z.string().meta({ description: "Project Title" }),
+        ]),
         targetID: z.union([UserIdSchema, ProjectIdSchema]),
         report: z.string(),
         author: z.string(),
@@ -50,15 +53,13 @@ export const endpoint = {
     summary: "Get reports, optionally filtering by type",
     description:
         "Get recent reports, sorted by time of report. Optionally filter by type of report",
+    tags: ["Reports"],
     request: {
         query: querySchema,
-        headers: z.object({
-            Authorization: z.templateLiteral(["Bearer ", z.string()]),
-        }),
+        headers: AuthHeaderSchema,
     },
     responses: {
         200: {
-            description: "Success",
             content: {
                 "application/json": {
                     schema: z.object({

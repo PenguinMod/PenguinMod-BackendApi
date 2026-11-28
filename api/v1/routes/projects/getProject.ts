@@ -54,6 +54,7 @@ export const endpoint = {
     summary: "Get a certain piece of data from a project",
     description:
         "Used to get individual parts of a project's data. Can get metadata, protobuf, assets, or thumbnail.",
+    tags: ["Projects"],
     request: {
         query: querySchema,
     },
@@ -67,7 +68,6 @@ export const endpoint = {
             },
         },
         200: {
-            description: "Success",
             content: {
                 "application/json": {
                     schema: z.union([

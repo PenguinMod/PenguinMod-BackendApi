@@ -8,6 +8,10 @@ const registry = new OpenAPIRegistry();
 
 for (const route of routes) {
     if (route.endpoint) {
+        if (!route.endpoint.tags) {
+            console.warn(`${route.endpoint.path} missing tags`);
+        }
+
         registry.registerPath(route.endpoint);
     }
 }

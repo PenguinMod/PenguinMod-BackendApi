@@ -1,33 +1,61 @@
 import { Application } from "express";
-import { requireAuth } from "../../../../../utils/auth";
+import { AuthHeaderSchema, requireAuth } from "../../../../../utils/auth";
 import { Utils } from "../../../../../index";
-import { handle_page } from "../../../../../utils/misc";
-import { isValid } from "ulid";
-import { makeUsername, ProjectId, UserId, userId } from "../../../db/new-types";
-import { ReportResponse } from "./getReports";
+import { ProjectId, UserId } from "../../../db/new-types";
+import { ReportResponse, ReportResponseSchema } from "./getReports";
+import { RouteConfig } from "@asteasolutions/zod-to-openapi";
+import { z } from "zod";
+import { ProjectIdSchema, UserIdSchema } from "../../../db/types";
+import { validate } from "../../../../../utils/validate";
+
+export const endpoint = {
+    method: "get",
+    path: "/api/v1/reports/getReportsByTarget",
+    summary: "Get reports by target",
+    description: "Get reports by target, sorted by time of report",
+    tags: ["Reports"],
+    request: {
+        query: z.object({
+            page: z.coerce.number().int().min(0).default(0).meta({
+                description: "Zero-based page number",
+                example: 0,
+            }),
+            target: z.union([UserIdSchema, ProjectIdSchema]),
+        }),
+        headers: AuthHeaderSchema,
+    },
+    responses: {
+        404: {
+            description: "Target not found",
+            content: {
+                "application/json": {
+                    schema: z.literal("InvalidID"),
+                },
+            },
+        },
+        200: {
+            content: {
+                "application/json": {
+                    schema: z.object({
+                        reports: z.array(ReportResponseSchema),
+                    }),
+                },
+            },
+        },
+    },
+} satisfies RouteConfig;
 
 export default function (app: Application, utils: Utils): void {
     app.get(
-        "/api/v1/reports/getReportsByTarget",
+        endpoint.path,
         ...requireAuth(utils.manager.auth, { require_mod: true }),
+        validate(endpoint.request),
         async function (req, res): Promise<void> {
-            const packet = req.query;
-
-            const target = String(packet.target);
-            const page = handle_page(packet.page);
-
-            const targetId = isValid(target)
-                ? userId(target) // NOTE: this could be a project or a user, but in this case it doesn't really matter that we only cast it to one
-                : (await utils.manager.users.getUserData(makeUsername(target)))
-                      ?.id;
-
-            if (!targetId) {
-                res.status(404).json({ error: "InvalidID" });
-                return;
-            }
+            const target = res.locals.valid.query.target;
+            const page = res.locals.valid.query.page;
 
             const reports = await utils.manager.reports.getReportsByReportee(
-                targetId,
+                target,
                 page,
                 Number(process.env.PageSize),
             );
@@ -46,7 +74,7 @@ export default function (app: Application, utils: Utils): void {
                     author: "",
                 };
 
-                // TODO: maybe move this into db query?
+                // TODO: we should only need these requests once (same target every time). move it out of the loop.
                 if (pushing.type === "user") {
                     pushing.target =
                         (
@@ -72,7 +100,9 @@ export default function (app: Application, utils: Utils): void {
                 final.push(pushing);
             }
 
-            res.status(200).json({ reports: final });
+            res.status(200).json({
+                reports: z.array(ReportResponseSchema).parse(final),
+            });
         },
     );
 }

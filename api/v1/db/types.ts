@@ -588,6 +588,27 @@ export const OldSearchTypeSchema = z
         deprecated: true,
     });
 
+export const PolicyUpdatesSchema = z.object({
+    guidelines: z.number(),
+    privacyPolicy: z.number(),
+    TOS: z.number(),
+});
+
+export const ProfanityListSchema = z.object({
+    illegalWords: z.array(z.string()),
+    illegalWebsites: z.array(z.string()),
+    spacedOutWordsOnly: z.array(z.string()),
+    potentiallyUnsafeWords: z.array(z.string()),
+    potentiallyUnsafeWordsSpacedOut: z.array(z.string()),
+    legalExtensions: z.array(z.string()),
+    unsafeUsernames: z.array(z.string()),
+    potentiallyUnsafeUsernames: z.array(z.string()),
+});
+
+export type ProfanityList = z.infer<typeof ProfanityListSchema>;
+
+export type PolicyUpdates = z.infer<typeof PolicyUpdatesSchema>;
+
 export type BBUploadURL = z.infer<typeof BBUploadURLSchema>;
 export type BBFileAction = z.infer<typeof BBFileActionSchema>;
 export type BBListFileNames = z.infer<typeof BBListFileNamesSchema>;

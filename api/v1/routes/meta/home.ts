@@ -7,6 +7,7 @@ export const endpoint = {
     path: "/",
     summary: "Redirects to homepage",
     description: "Redirects to homepage",
+    tags: ["Misc"],
     request: {},
     responses: {
         302: {

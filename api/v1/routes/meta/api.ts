@@ -28,10 +28,10 @@ export const endpoint = {
     summary: "Get metadata about the server",
     description:
         "Gets metadata about the server. Currently pretty minimal, might be expanded later",
+    tags: ["Meta"],
     request: {},
     responses: {
         200: {
-            description: "Success",
             content: {
                 "application/json": {
                     schema: MetadataSchema,

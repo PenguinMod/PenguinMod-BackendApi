@@ -34,6 +34,7 @@ export const endpoint = {
     path: "/api/v1/projects/getprojects",
     summary: "Get recent projects",
     description: "Returns a paginated list of recent projects.",
+    tags: ["Projects"],
     request: {
         query: querySchema,
     },

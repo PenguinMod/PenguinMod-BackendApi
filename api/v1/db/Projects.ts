@@ -110,7 +110,7 @@ export class Projects {
             authorRank: author_rank,
             loves: 0,
             votes: 0,
-        });
+        } satisfies ProjectData);
 
         if (!priv) {
             await this.manager.users.addToFeed(

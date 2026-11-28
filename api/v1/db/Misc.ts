@@ -4,6 +4,7 @@ import Manager from "./Manager";
 import * as mongodb from "mongodb";
 import { findMatches, genHighlightedText } from "../../../utils/misc";
 import { sendHeatLog } from "../../../utils/logs";
+import { PolicyUpdates, PolicyUpdatesSchema, ProfanityList } from "./types";
 
 export class Misc {
     db: DBController;
@@ -142,14 +143,14 @@ export class Misc {
         return formatted;
     }
 
-    async getLastPolicyUpdate(): Promise<Record<string, number>> {
+    async getLastPolicyUpdate(): Promise<PolicyUpdates> {
         const out: Record<string, number> = {};
 
         (await this.db.lastPolicyUpdates.find().toArray()).map((x) => {
             out[x.id] = x.lastUpdate;
         });
 
-        return out;
+        return PolicyUpdatesSchema.parse(out);
     }
 
     async setLastPrivacyPolicyUpdate(): Promise<void> {
@@ -267,16 +268,7 @@ export class Misc {
         );
     }
 
-    async getIllegalWords(): Promise<{
-        illegalWords: string[];
-        illegalWebsites: string[];
-        spacedOutWordsOnly: string[];
-        potentiallyUnsafeWords: string[];
-        potentiallyUnsafeWordsSpacedOut: string[];
-        legalExtensions: string[];
-        unsafeUsernames: string[];
-        potentiallyUnsafeUsernames: string[];
-    }> {
+    async getIllegalWords(): Promise<ProfanityList> {
         const [
             illegalWords,
             illegalWebsites,

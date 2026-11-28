@@ -8,6 +8,7 @@ export const endpoint = {
     path: "/api/v1/ping",
     summary: "Quick server-up check",
     description: "Quick server-up check",
+    tags: ["Misc"],
     request: {},
     responses: {
         200: {
