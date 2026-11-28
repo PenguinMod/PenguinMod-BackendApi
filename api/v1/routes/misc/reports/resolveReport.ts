@@ -32,6 +32,7 @@ export const endpoint = {
             },
         },
     },
+    security: [{ login: ["token"], clearance: ["mod"] }],
 } satisfies RouteConfig;
 
 export default function (app: Application, utils: Utils): void {

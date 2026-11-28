@@ -60,6 +60,7 @@ export const endpoint = {
             },
         },
     },
+    security: [{ login: ["token"] }],
 } satisfies RouteConfig;
 
 export default function (app: Application, utils: Utils): void {

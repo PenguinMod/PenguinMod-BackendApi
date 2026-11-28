@@ -15,7 +15,7 @@ import ipaddr from "ipaddr.js";
 import { registerRoutes } from "./api/v1/routes/routes";
 
 import { openApiDocument } from "./utils/docs";
-import swaggerUi from "swagger-ui-express";
+import { Scalar } from "@scalar/express-api-reference";
 
 const app = express();
 if (!process.env.PORT) {
@@ -118,7 +118,21 @@ app.get("/openapi.json", (req, res) => {
     res.json(openApiDocument);
 });
 
-app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
+app.use(
+    "/docs",
+    Scalar({
+        url: "/openapi.json",
+        showDeveloperTools: "localhost",
+        agent: {
+            disabled: true,
+        },
+        hideClientButton: true,
+        theme: "moon",
+        favicon: "https://penguinmod.com/favicon.png",
+        pageTitle: "PenguinMod Backend API Docs",
+        telemetry: false,
+    }),
+);
 
 export interface Utils {
     manager: Manager;
