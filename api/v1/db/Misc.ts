@@ -422,7 +422,7 @@ export class Misc {
                 firstLogin: { $lt: startMs },
                 permBanned: false,
             });
-            match.firstLogin.$gte = startMs;
+            match.firstLogin = { $gte: startMs };
         }
 
         const rows = await this.db.users
