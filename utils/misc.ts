@@ -4,6 +4,8 @@ import cors from "cors";
 import disposableDomains from "disposable-email-domains";
 import { AuthHandler } from "./auth";
 
+const disposableDomainsSet = new Set(disposableDomains);
+
 export function handle_page(page: unknown): number {
     return Math.max(0, Number(page) || 0);
 }
@@ -238,7 +240,7 @@ export function validateEmail(email: string): boolean {
     // TODO: emails should be made lowercase. this is kinda a big issue
 
     const domain = email.split("@").pop()?.toLowerCase() || "";
-    if (disposableDomains.includes(domain)) {
+    if (disposableDomainsSet.has(domain)) {
         return false;
     }
 
