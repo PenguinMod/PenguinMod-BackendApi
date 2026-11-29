@@ -135,7 +135,8 @@ export default function (app: Application, utils: Utils): void {
                     .json({ error: "ProjectNotFound" } satisfies NotFoundBody);
             }
 
-            const cache = (metadata.public ? "public, " : "") + "max-age=90";
+            const cache =
+                (metadata.public ? "public, " : "private, ") + "max-age=90";
 
             switch (requestType) {
                 case "protobuf": {
