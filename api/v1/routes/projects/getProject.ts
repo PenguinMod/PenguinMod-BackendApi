@@ -51,7 +51,7 @@ const BinaryResponseSchema = z.string().openapi({
 export const endpoint = {
     method: "get",
     path: "/api/v1/projects/getproject",
-    summary: "Get a certain piece of data from a project",
+    summary: "Get project",
     description:
         "Used to get individual parts of a project's data. Can get metadata, protobuf, assets, or thumbnail.",
     tags: ["Projects"],

@@ -7,7 +7,7 @@ import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 export const endpoint = {
     method: "get",
     path: "/api/v1/misc/getProfanityList",
-    summary: "Get the profanity list",
+    summary: "Get profanity list",
     tags: ["Misc"],
     request: { headers: AuthHeaderSchema },
     responses: {

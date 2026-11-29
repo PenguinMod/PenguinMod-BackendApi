@@ -1,10 +1,30 @@
 import type { Application } from "express";
 import type { Utils } from "../../../../index";
 import { maybeAuth } from "../../../../utils/auth";
+import { RouteConfig } from "@asteasolutions/zod-to-openapi";
+import { z } from "zod";
+
+export const endpoint = {
+    method: "get",
+    path: "/api/v1/misc/getStats",
+    summary: "Get stats",
+    tags: ["Meta"],
+    request: {},
+    responses: {
+        200: {
+            content: {
+                "application/json": {
+                    schema: z.record(z.string(), z.any()),
+                },
+            },
+        },
+    },
+    security: [{ login: ["token"], clearance: ["mod"] }, {}],
+} satisfies RouteConfig;
 
 export default function (app: Application, utils: Utils): void {
     app.get(
-        "/api/v1/misc/getStats",
+        endpoint.path,
         maybeAuth(utils.manager.auth),
         async function (req, res) {
             const stats: Record<string, unknown> =

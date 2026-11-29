@@ -6,7 +6,7 @@ import { z } from "zod";
 export const endpoint = {
     method: "get",
     path: "/api/v1/ping",
-    summary: "Quick server-up check",
+    summary: "Ping",
     description: "Quick server-up check",
     tags: ["Misc"],
     request: {},

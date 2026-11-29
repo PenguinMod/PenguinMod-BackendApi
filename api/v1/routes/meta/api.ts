@@ -25,7 +25,7 @@ type Metadata = z.infer<typeof MetadataSchema>;
 export const endpoint = {
     method: "get",
     path: "/api/v1/",
-    summary: "Get metadata about the server",
+    summary: "Get metadata",
     description:
         "Gets metadata about the server. Currently pretty minimal, might be expanded later",
     tags: ["Meta"],

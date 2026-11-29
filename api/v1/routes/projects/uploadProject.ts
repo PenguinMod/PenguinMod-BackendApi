@@ -7,10 +7,108 @@ import { projectId } from "../../db/new-types";
 import { sendCreationLog, watchlist } from "../../../../utils/logs";
 import { readFileSync } from "fs";
 import sharp from "sharp";
+import { RouteConfig } from "@asteasolutions/zod-to-openapi";
+import z from "zod";
+import { validate } from "../../../../utils/validate";
+import { ProjectIdSchema } from "../../db/types";
+
+const ErrorSchema = z.union([
+    z.object({
+        error: z.enum([
+            "Uploaded in the last 8 minutes",
+            "You must verify your email to upload a project",
+            "IllegalWordsUsed",
+            "Missing json file, thumbnail, or assets",
+            "Invalid protobuf file",
+            "Remix project does not exist",
+            "Invalid image",
+        ]),
+    }),
+    z.object({
+        error: z.literal("Invalid protobuf file"),
+        message: z.string(),
+    }),
+    z.object({
+        error: z.literal("ExtensionsNotAllowed"),
+        extensions: z.array(z.string().meta({ description: "Extension ID" })),
+    }),
+]);
+
+type ErrorT = z.infer<typeof ErrorSchema>;
+
+const BodySchema = z.object({
+    private: z.stringbool({ truthy: ["true"] }).default(false),
+    title: z.string().max(100).min(3),
+    instructions: z.string().max(4096),
+    notes: z.string().max(4096),
+    remix: ProjectIdSchema.default(projectId("")),
+    rating: z.enum([""]).default(""),
+});
+
+const BodyEndpointSchema = BodySchema.extend({
+    jsonFile: z.any().meta({
+        type: "string",
+        format: "binary",
+    }),
+    thumbnail: z.any().meta({
+        type: "string",
+        format: "binary",
+    }),
+    assets: z.any().meta({
+        type: "array",
+        items: {
+            type: "string",
+            format: "binary",
+        },
+        maxItems: Number(process.env.MaxFilesUpload),
+    }),
+});
+
+export const endpoint = {
+    method: "post",
+    path: "/api/v1/projects/uploadProject",
+    summary: "Upload project",
+    tags: ["Projects"],
+    request: {
+        body: {
+            content: {
+                "multipart/form-data": {
+                    schema: BodyEndpointSchema,
+                },
+            },
+        },
+    },
+    responses: {
+        503: {
+            content: {
+                "application/json": {
+                    schema: z.object({
+                        error: z.enum(["Uploading is disabled", "NoProjectID"]),
+                    }),
+                },
+            },
+        },
+        400: {
+            content: {
+                "application/json": {
+                    schema: ErrorSchema,
+                },
+            },
+        },
+        200: {
+            content: {
+                "application/json": {
+                    schema: z.object({ id: ProjectIdSchema }),
+                },
+            },
+        },
+    },
+    security: [{ login: ["token"] }],
+} satisfies RouteConfig;
 
 export default function (app: Application, utils: Utils): void {
     app.post(
-        "/api/v1/projects/uploadProject",
+        endpoint.path,
         ...requireAuth(utils.manager.auth),
         utils.upload.fields([
             { name: "jsonFile", maxCount: 1 },
@@ -20,6 +118,15 @@ export default function (app: Application, utils: Utils): void {
         ]),
         file_size_limit,
         unlinkMulter,
+        validate({
+            body: {
+                content: {
+                    "multipart/form-data": {
+                        schema: BodySchema,
+                    },
+                },
+            },
+        }),
         async function (req, res) {
             if (
                 !(await utils.manager.misc.getRuntimeConfigItem(
@@ -29,14 +136,12 @@ export default function (app: Application, utils: Utils): void {
                 return res.status(503).json({ error: "Uploading is disabled" });
             }
 
-            const packet = req.body;
-
             const username = res.locals.login.username;
             const userid = res.locals.login.id;
             const isDonator = res.locals.login.isDonator;
             const hasModPerms = res.locals.login.isMod;
 
-            const priv = String(packet.private) === "true" && hasModPerms;
+            const priv = res.locals.valid.body.private && hasModPerms;
 
             const lastUpload = res.locals.login.fullMeta.lastUpload;
             const now = Date.now();
@@ -45,30 +150,20 @@ export default function (app: Application, utils: Utils): void {
                 : lastUpload >
                   now - (Number(process.env.UploadCooldown) || 1000 * 60 * 8);
             if (tooSoon && !hasModPerms && !isDonator) {
-                return res
-                    .status(400)
-                    .json({ error: "Uploaded in the last 8 minutes" });
+                return res.status(400).json({
+                    error: "Uploaded in the last 8 minutes",
+                } satisfies ErrorT);
             }
 
             if (!res.locals.login.emailVerified) {
                 return res.status(400).json({
                     error: "You must verify your email to upload a project",
-                });
+                } satisfies ErrorT);
             }
 
-            const title = String(packet.title);
-            const instructions = String(packet.instructions);
-            const notes = String(packet.notes);
-
-            if (
-                title.length > 100 ||
-                instructions.length > 4096 ||
-                notes.length > 4096
-            ) {
-                return res.status(400).json({
-                    error: "title, instructions, or notes are too long",
-                });
-            }
+            const title = res.locals.valid.body.title;
+            const instructions = res.locals.valid.body.instructions;
+            const notes = res.locals.valid.body.notes;
 
             const illegalProjectInfo = {
                 author: { id: userid, username: username },
@@ -80,7 +175,9 @@ export default function (app: Application, utils: Utils): void {
                     illegalProjectInfo,
                 )
             ) {
-                return res.status(400).json({ error: "IllegalWordsUsed" });
+                return res
+                    .status(400)
+                    .json({ error: "IllegalWordsUsed" } satisfies ErrorT);
             }
 
             if (
@@ -90,7 +187,9 @@ export default function (app: Application, utils: Utils): void {
                     illegalProjectInfo,
                 )
             ) {
-                return res.status(400).json({ error: "IllegalWordsUsed" });
+                return res
+                    .status(400)
+                    .json({ error: "IllegalWordsUsed" } satisfies ErrorT);
             }
 
             if (
@@ -100,7 +199,9 @@ export default function (app: Application, utils: Utils): void {
                     illegalProjectInfo,
                 )
             ) {
-                return res.status(400).json({ error: "IllegalWordsUsed" });
+                return res
+                    .status(400)
+                    .json({ error: "IllegalWordsUsed" } satisfies ErrorT);
             }
 
             if (
@@ -110,9 +211,9 @@ export default function (app: Application, utils: Utils): void {
                 !req.files.thumbnail ||
                 !req.files.assets
             ) {
-                return res
-                    .status(400)
-                    .json({ error: "Missing json file, thumbnail, or assets" });
+                return res.status(400).json({
+                    error: "Missing json file, thumbnail, or assets",
+                } satisfies ErrorT);
             }
 
             // the jsonfile is in protobuf format so convert it to json
@@ -124,21 +225,18 @@ export default function (app: Application, utils: Utils): void {
                 const message =
                     e instanceof Error
                         ? e.message
-                        : e && typeof e === "object" && "message" in e
-                          ? e.message
-                          : e;
+                        : String(
+                              e && typeof e === "object" && "message" in e
+                                  ? e.message
+                                  : e,
+                          );
                 return res.status(400).json({
-                    error: `Invalid protobuf file: ${message}`,
-                });
+                    error: "Invalid protobuf file",
+                    message,
+                } satisfies ErrorT);
             }
 
-            const remix_string =
-                !packet.remix ||
-                String(packet.remix) === "0" ||
-                String(packet.remix) === "undefined"
-                    ? ""
-                    : String(packet.remix);
-            const remix = projectId(remix_string);
+            const remix = res.locals.valid.body.remix;
             let original_remix_project = null;
             if (remix) {
                 original_remix_project =
@@ -148,9 +246,9 @@ export default function (app: Application, utils: Utils): void {
                     !original_remix_project.public ||
                     original_remix_project.hardReject
                 ) {
-                    return res
-                        .status(400)
-                        .json({ error: "Remix project does not exist" });
+                    return res.status(400).json({
+                        error: "Remix project does not exist",
+                    } satisfies ErrorT);
                 }
             }
 
@@ -162,14 +260,10 @@ export default function (app: Application, utils: Utils): void {
                     );
                 if (illegalExtensions.length > 0) {
                     return res.status(400).json({
-                        error: `ExtensionsNotAllowed`,
+                        error: "ExtensionsNotAllowed",
                         extensions: illegalExtensions,
-                    });
+                    } satisfies ErrorT);
                 }
-            }
-
-            if (!packet.rating || typeof packet.rating !== "string") {
-                packet.rating = "";
             }
 
             const unsized_thumbnail = readFileSync(req.files.thumbnail[0].path);
@@ -181,7 +275,9 @@ export default function (app: Application, utils: Utils): void {
                     .webp()
                     .toBuffer();
             } catch (e) {
-                return res.status(400).json({ error: "Invalid image" });
+                return res
+                    .status(400)
+                    .json({ error: "Invalid image" } satisfies ErrorT);
             }
 
             // TODO: use mmmagic to verify this is a valid image
@@ -204,7 +300,7 @@ export default function (app: Application, utils: Utils): void {
                 instructions,
                 notes,
                 remix,
-                String(packet.rating),
+                res.locals.valid.body.rating,
                 priv,
             );
 

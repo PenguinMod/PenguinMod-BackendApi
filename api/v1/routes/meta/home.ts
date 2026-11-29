@@ -5,7 +5,7 @@ import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 export const endpoint = {
     method: "get",
     path: "/",
-    summary: "Redirects to homepage",
+    summary: "",
     description: "Redirects to homepage",
     tags: ["Misc"],
     request: {},

@@ -6,7 +6,7 @@ import { PolicyUpdates, PolicyUpdatesSchema } from "../../db/types";
 export const endpoint = {
     method: "get",
     path: "/api/v1/misc/getLastPolicyUpdate",
-    summary: "Get when policies were last updated",
+    summary: "Get last policy update",
     description:
         "Gets when privacy policy, TOS, and uploading guidelines were last updated",
     tags: ["Misc"],

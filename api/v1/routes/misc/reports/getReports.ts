@@ -50,7 +50,7 @@ const querySchema = z.object({
 export const endpoint = {
     method: "get",
     path: "/api/v1/reports/getReports",
-    summary: "Get reports, optionally filtering by type",
+    summary: "Get reports",
     description:
         "Get recent reports, sorted by time of report. Optionally filter by type of report",
     tags: ["Reports"],

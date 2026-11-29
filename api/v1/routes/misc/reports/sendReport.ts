@@ -22,7 +22,7 @@ type ErrorMessage = z.infer<typeof ErrorMessageSchema>;
 export const endpoint = {
     method: "post",
     path: "/api/v1/reports/sendReport",
-    summary: "Send a report",
+    summary: "Send report",
     tags: ["Reports"],
     request: {
         body: {

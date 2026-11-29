@@ -9,7 +9,7 @@ import { ReportIdSchema } from "../../../db/types";
 export const endpoint = {
     method: "post",
     path: "/api/v1/reports/resolveReport",
-    summary: "Resolve a report",
+    summary: "Resolve report",
     tags: ["Reports"],
     request: {
         body: {
