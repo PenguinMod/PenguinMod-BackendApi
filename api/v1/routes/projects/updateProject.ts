@@ -190,7 +190,11 @@ export default function (app: Application, utils: Utils): void {
             let thumbnail;
             try {
                 thumbnail = unsized_thumbnail
-                    ? await sharp(unsized_thumbnail)
+                    ? await sharp(unsized_thumbnail, {
+                          limitInputPixels: 40_000_000,
+                          animated: false,
+                          unlimited: false,
+                      })
                           .resize(240, 180)
                           .webp()
                           .toBuffer()

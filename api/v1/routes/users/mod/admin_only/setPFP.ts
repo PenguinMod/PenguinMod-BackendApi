@@ -59,10 +59,10 @@ export default function (app: Application, utils: Utils): void {
                 let resized_picture;
 
                 try {
-                    const animated = allowedAnimated.includes(result);
-
                     resized_picture = await sharp(picture, {
-                        animated,
+                        limitInputPixels: 40_000_000,
+                        animated: true,
+                        unlimited: false,
                     })
                         .resize(100, 100)
                         .webp()
