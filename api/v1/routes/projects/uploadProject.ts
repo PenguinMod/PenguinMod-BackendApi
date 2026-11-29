@@ -37,11 +37,13 @@ const ErrorSchema = z.union([
 type ErrorT = z.infer<typeof ErrorSchema>;
 
 const BodySchema = z.object({
-    private: z.stringbool({ truthy: ["true"] }).default(false),
+    private: z.stringbool().default(false),
     title: z.string().max(100).min(3),
     instructions: z.string().max(4096),
     notes: z.string().max(4096),
-    remix: ProjectIdSchema.default(projectId("")),
+    remix: ProjectIdSchema.transform((id) =>
+        id === "undefined" ? "" : id,
+    ).default(projectId("")),
     rating: z.enum([""]).default(""),
 });
 
