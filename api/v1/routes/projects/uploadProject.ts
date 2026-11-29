@@ -42,7 +42,7 @@ const BodySchema = z.object({
     instructions: z.string().max(4096),
     notes: z.string().max(4096),
     remix: ProjectIdSchema.transform((id) =>
-        id === "undefined" ? "" : id,
+        id === "undefined" ? projectId("") : id,
     ).default(projectId("")),
     rating: z.enum([""]).default(""),
 });
