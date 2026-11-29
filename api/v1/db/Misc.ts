@@ -402,12 +402,11 @@ export class Misc {
         const endMonth = now.getUTCMonth() + 1;
 
         const match: mongodb.Document = {
-            firstLogin: { $type: "number" },
             permBanned: false,
         };
         let baseline = 0;
-        let year = null;
-        let month = null;
+        let year: number | null = null;
+        let month: number | null = null;
 
         if (monthsBack !== undefined) {
             const startMs = Date.UTC(
@@ -420,14 +419,14 @@ export class Misc {
             month = startDate.getUTCMonth() + 1;
 
             baseline = await this.db.users.countDocuments({
-                firstLogin: { $type: "int", $lt: startMs },
+                firstLogin: { $lt: startMs },
                 permBanned: false,
             });
             match.firstLogin.$gte = startMs;
         }
 
         const rows = await this.db.users
-            .aggregate([
+            .aggregate<{ _id: string; count: number }>([
                 { $match: match },
                 {
                     $group: {
@@ -445,27 +444,36 @@ export class Misc {
             ])
             .toArray();
 
-        const counts = new Map(rows.map((r) => [r._id, r.count]));
+        const counts = new Map<string, number>(
+            rows.map((r): [string, number] => [r._id, r.count]),
+        );
 
-        if (year === null) {
+        let y: number;
+        let m: number;
+        if (year !== null && month !== null) {
+            y = year;
+            m = month;
+        } else {
             if (rows.length === 0) {
                 return [];
             }
-            [year, month] = rows[0]._id.split("-").map(Number);
+            const [fy, fm] = rows[0]._id.split("-").map(Number);
+            y = fy;
+            m = fm;
         }
 
-        const data = [];
+        const data: { month: string; count: number; total: number }[] = [];
         let total = baseline;
-        while (year < endYear || (year === endYear && month <= endMonth)) {
-            const key = `${year}-${String(month).padStart(2, "0")}`;
-            const count = counts.get(key) || 0;
+        while (y < endYear || (y === endYear && m <= endMonth)) {
+            const key = `${y}-${String(m).padStart(2, "0")}`;
+            const count = counts.get(key) ?? 0;
             total += count;
             data.push({ month: key, count, total });
 
-            month++;
-            if (month > 12) {
-                month = 1;
-                year++;
+            m++;
+            if (m > 12) {
+                m = 1;
+                y++;
             }
         }
 
