@@ -263,19 +263,12 @@ export const file_size_limit: AuthHandler = async (
         (Number(process.env.CumulativeUploadSize) * multiplier || 32) *
         1_000_000;
 
-    if (!req.files || (Array.isArray(req.files) && req.files.length === 0)) {
+    if (!req.files || Array.isArray(req.files)) {
         res.status(400).json({ error: "What??" });
         return;
     }
 
-    const files: Express.Multer.File[] = Array.isArray(req.files)
-        ? req.files
-        : Object.values(req.files).flat();
-
-    if (files.length === 0) {
-        res.status(400).json({ error: "What??" });
-        return;
-    }
+    const files: Express.Multer.File[] = Object.values(req.files).flat();
 
     let combinedSize = 0;
 
