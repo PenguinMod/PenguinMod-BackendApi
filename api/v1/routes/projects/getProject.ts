@@ -135,6 +135,8 @@ export default function (app: Application, utils: Utils): void {
                     .json({ error: "ProjectNotFound" } satisfies NotFoundBody);
             }
 
+            const cache = (metadata.public ? "public, " : "") + "max-age=90";
+
             switch (requestType) {
                 case "protobuf": {
                     // views get checked here because projects have to be gotten from here
@@ -160,7 +162,7 @@ export default function (app: Application, utils: Utils): void {
                             projectID,
                         );
 
-                    res.header("Cache-Control", "public, max-age=90");
+                    res.header("Cache-Control", cache);
 
                     return res
                         .status(200)
@@ -178,7 +180,7 @@ export default function (app: Application, utils: Utils): void {
 
                     res.status(200);
                     res.header("Content-Type", "image/webp");
-                    res.header("Cache-Control", "public, max-age=90");
+                    res.header("Cache-Control", cache);
                     return res.send(RuntimeBufferSchema.parse(thumbnail));
                 }
 
