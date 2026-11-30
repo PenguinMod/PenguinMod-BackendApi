@@ -5,20 +5,12 @@ import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
 import { ExtProjectDataSchema, ProjectIdSchema } from "../../db/types";
 import { validate } from "../../../../utils/validate";
+import sharp from "sharp";
 
 const querySchema = z.object({
     requestType: z.enum(["metadata", "protobuf", "assets", "thumbnail"]),
     projectID: ProjectIdSchema,
 });
-
-const RuntimeBufferSchema = z.instanceof(Buffer);
-
-const RuntimeAssetsSchema = z.array(
-    z.object({
-        id: z.string(),
-        buffer: RuntimeBufferSchema,
-    }),
-);
 
 const ServiceUnavailableResponseSchema = z.object({
     error: z.literal("Viewing is disabled"),
@@ -31,17 +23,25 @@ const NotFoundSchema = z.object({
 type ServiceErrorBody = z.infer<typeof ServiceUnavailableResponseSchema>;
 type NotFoundBody = z.infer<typeof NotFoundSchema>;
 
-const BufferJsonSchema = z.object({
-    type: z.literal("Buffer"),
-    data: z.array(z.number().int().min(0).max(255)),
-});
+const AssetsResponseSchema = z.union([
+    z.array(
+        z.object({
+            id: z.string(),
+            url: z.string(),
+        }),
+    ),
+    z.array(
+        z.object({
+            id: z.string(),
+            buffer: z.string().meta({
+                format: "byte",
+                description: "Base64-encoded binary data",
+            }),
+        }),
+    ),
+]);
 
-const AssetsResponseSchema = z.array(
-    z.object({
-        id: z.string(),
-        buffer: BufferJsonSchema,
-    }),
-);
+type AssetsResponse = z.infer<typeof AssetsResponseSchema>;
 
 const BinaryResponseSchema = z.string().openapi({
     type: "string",
@@ -149,13 +149,13 @@ export default function (app: Application, utils: Utils): void {
                         );
                     }
 
-                    const project =
+                    const project: Buffer =
                         await utils.manager.projects.getProjectFile(projectID);
 
                     return res
                         .status(200)
                         .type("application/octet-stream")
-                        .send(RuntimeBufferSchema.parse(project));
+                        .send(project);
                 }
                 case "assets": {
                     const assets =
@@ -163,11 +163,32 @@ export default function (app: Application, utils: Utils): void {
                             projectID,
                         );
 
+                    type BufferItem = { id: string; buffer: Buffer };
+                    type UrlItem = { id: string; url: string };
+                    type Items = BufferItem[] | UrlItem[];
+
+                    const isBufferArr = (
+                        assets: Items,
+                    ): assets is BufferItem[] => {
+                        return assets.length > 0 && "buffer" in assets[0];
+                    };
+
+                    const final_assets = isBufferArr(assets)
+                        ? assets.map((asset) => ({
+                              id: asset.id,
+                              buffer: asset.buffer.toString("base64"),
+                          }))
+                        : assets;
+
                     res.header("Cache-Control", cache);
 
                     return res
                         .status(200)
-                        .json(RuntimeAssetsSchema.parse(assets));
+                        .json(
+                            AssetsResponseSchema.parse(
+                                final_assets satisfies AssetsResponse,
+                            ),
+                        );
                 }
                 case "thumbnail": {
                     const thumbnail =
@@ -179,10 +200,13 @@ export default function (app: Application, utils: Utils): void {
                         } satisfies NotFoundBody);
                     }
 
-                    res.status(200);
-                    res.header("Content-Type", "image/webp");
-                    res.header("Cache-Control", cache);
-                    return res.send(RuntimeBufferSchema.parse(thumbnail));
+                    const metadata = await sharp(thumbnail).metadata();
+
+                    return res
+                        .status(200)
+                        .type(metadata.mediaType ?? "application/octet-stream")
+                        .header("Cache-Control", cache)
+                        .send(thumbnail);
                 }
 
                 case "metadata": {

@@ -517,23 +517,37 @@ export class Projects {
 
     async getProjectAssets(
         id: ProjectId,
-    ): Promise<{ id: string; buffer: Buffer }[]> {
+    ): Promise<
+        { id: string; buffer: Buffer }[] | { id: string; url: string }[]
+    > {
         const search_term = `${id}_`;
         const items = this.db.using_backblaze
             ? await this.db.listNamesWithPrefixBackblaze(search_term)
             : await this.db.listWithPrefix("project-assets", search_term);
 
-        const result = [];
+        if (this.db.using_backblaze) {
+            const result = [];
+            for (const item of items) {
+                const id = item.slice(search_term.length);
 
-        for (const item of items) {
-            const file = this.db.using_backblaze
-                ? await this.db.downloadFromBackblaze(item)
-                : await this.db.readObjectFromBucket("project-assets", item);
+                result.push({ id, url: this.db.getBackblazeDownloadUrl(item) });
+            }
+            return result;
+        } else {
+            const result = [];
+            for (const item of items) {
+                const id = item.slice(search_term.length);
 
-            result.push({ id: item.slice(search_term.length), buffer: file });
+                result.push({
+                    id,
+                    buffer: await this.db.readObjectFromBucket(
+                        "project-assets",
+                        item,
+                    ),
+                });
+            }
+            return result;
         }
-
-        return result;
     }
 
     async getProjectMetadata(id: ProjectId): Promise<ExtProjectData | null> {

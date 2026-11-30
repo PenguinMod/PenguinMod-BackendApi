@@ -511,15 +511,8 @@ export class DBController {
         }
     }
 
-    async downloadFromBackblaze(name: string): Promise<Buffer> {
-        const url = `${this.bb_download_url}/file/${process.env.BackblazeBucketName}/${name}`;
-
-        const response = await fetch(url);
-        const arrayBuffer = await response.arrayBuffer();
-
-        const buffer = Buffer.from(new Uint8Array(arrayBuffer));
-
-        return buffer;
+    getBackblazeDownloadUrl(name: string): string {
+        return `${this.bb_download_url}/file/${process.env.BackblazeBucketName}/${name}`;
     }
 
     async renameObjectBackblaze(

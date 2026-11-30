@@ -69,12 +69,12 @@ export const requireAuth = (
             (require_admin && !login.isAdmin) ||
             (require_mod && !login.isMod)
         ) {
-            res.status(401).json({ error: "Unauthorized" });
+            res.status(403).json({ error: "Unauthorized" });
             return;
         }
 
         if (require_supporter && !login.isDonator) {
-            res.status(401).json({ error: "SupporterRequired" });
+            res.status(403).json({ error: "SupporterRequired" });
             return;
         }
 
