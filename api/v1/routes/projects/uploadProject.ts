@@ -145,18 +145,6 @@ export default function (app: Application, utils: Utils): void {
 
             const priv = res.locals.valid.body.private && hasModPerms;
 
-            const lastUpload = res.locals.login.fullMeta.lastUpload;
-            const now = Date.now();
-            const tooSoon = isDonator
-                ? lastUpload > now - 10 * 1000
-                : lastUpload >
-                  now - (Number(process.env.UploadCooldown) || 1000 * 60 * 8);
-            if (tooSoon && !hasModPerms && !isDonator) {
-                return res.status(400).json({
-                    error: "Uploaded in the last 8 minutes",
-                } satisfies ErrorT);
-            }
-
             if (!res.locals.login.emailVerified) {
                 return res.status(400).json({
                     error: "You must verify your email to upload a project",
@@ -339,6 +327,20 @@ export default function (app: Application, utils: Utils): void {
             if (res.locals.login.fullMeta.onWatchlist) {
                 watchlist.sendProjectUploadLog(projectID, title, username);
             }
+
+            const lastUpload = res.locals.login.fullMeta.lastUpload;
+            const now = Date.now();
+            const tooSoon = isDonator
+                ? lastUpload > now - 10 * 1000
+                : lastUpload >
+                  now - (Number(process.env.UploadCooldown) || 1000 * 60 * 8);
+            if (tooSoon && !hasModPerms && !isDonator) {
+                return res.status(400).json({
+                    error: "Uploaded in the last 8 minutes",
+                } satisfies ErrorT);
+            }
+
+            // TODO: make this atomic
 
             await utils.manager.users.setLastUpload(
                 res.locals.login.id,

@@ -145,7 +145,7 @@ export default function (app: Application, utils: Utils): void {
                     if (req.clientIp) {
                         await utils.manager.projects.projectView(
                             projectID,
-                            req.clientIp,
+                            req.realIP,
                         );
                     }
 

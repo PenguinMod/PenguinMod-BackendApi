@@ -13,8 +13,8 @@ export default function (app: Application, utils: Utils): void {
                 trustProxy: true,
                 xForwardedForHeader: true,
             },
-            windowMs: 1000, // 1 requests per 1 second
-            limit: 1,
+            windowMs: 1000 * 60,
+            limit: 10,
             standardHeaders: "draft-7",
             legacyHeaders: false,
         }),
