@@ -14,7 +14,11 @@ type WebhookEmbed = {
     url?: string;
     image?: { url: string };
 };
-type WebhookPayload = { content?: string; embeds?: WebhookEmbed[] };
+type WebhookPayload = {
+    content?: string;
+    embeds?: WebhookEmbed[];
+    allowed_mentions?: Record<string, unknown>;
+};
 type AdminLogData = {
     action: string;
     content: string;
@@ -68,6 +72,10 @@ async function postWebhook(
     if (!url) {
         console.warn("Webhook URL is not configured");
         return;
+    }
+
+    if (!payload.allowed_mentions) {
+        payload.allowed_mentions = { parse: [] };
     }
 
     try {
@@ -217,6 +225,7 @@ function sendAdminLog(
     data: AdminLogData,
     author: WebhookAuthor,
     color = 0xff0000,
+    allowed_mentions?: Record<string, unknown>,
 ): void {
     postWebhook(webhooks.admin, {
         content: data.content,
@@ -231,6 +240,7 @@ function sendAdminLog(
                 author,
             },
         ],
+        allowed_mentions,
     });
 }
 

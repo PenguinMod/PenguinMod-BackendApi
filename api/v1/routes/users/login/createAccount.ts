@@ -52,14 +52,18 @@ export default function (app: Application, utils: Utils): void {
             } else if (global_creation_counter.count >= limit_amount) {
                 if (!global_creation_counter.ping) {
                     // TODO: don't hardcode my discord ID
+                    const disc_id = "790782926785609728";
                     sendAdminLog(
                         {
                             action: "actoin",
-                            content: `<@790782926785609728> evil doer is doing evil maybe`,
+                            content: `<@${disc_id}> evil doer is doing evil maybe`,
                             fields: {},
                         },
                         pmUserAuthor("system"),
                         0xcc0000,
+                        {
+                            users: [disc_id],
+                        },
                     );
 
                     global_creation_counter.ping = true;
