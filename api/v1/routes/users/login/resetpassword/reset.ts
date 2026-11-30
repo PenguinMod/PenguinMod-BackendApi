@@ -13,16 +13,6 @@ export default function (app: Application, utils: Utils): void {
             const state = String(packet.state);
             const password = String(packet.password);
 
-            if (
-                !(await utils.manager.auth.verifyPasswordResetState(
-                    state,
-                    email,
-                ))
-            ) {
-                res.status(401).json({ error: "InvalidState" });
-                return;
-            }
-
             const passwordDoesNotMeetLength =
                 password.length < 8 || password.length > 50;
             const passwordMeetsTextInclude =
@@ -35,6 +25,16 @@ export default function (app: Application, utils: Utils): void {
             }
             if (!(passwordMeetsTextInclude && passwordMeetsSpecialInclude)) {
                 res.status(400).json({ error: "MissingRequirementsPassword" });
+                return;
+            }
+
+            if (
+                !(await utils.manager.auth.verifyPasswordResetState(
+                    state,
+                    email,
+                ))
+            ) {
+                res.status(401).json({ error: "InvalidState" });
                 return;
             }
 
