@@ -16,7 +16,7 @@ export default function (app: Application, utils: Utils): void {
             { name: "jsonFile", maxCount: 1 },
             { name: "thumbnail", maxCount: 1 },
             // assets
-            { name: "assets" },
+            { name: "assets", maxCount: Number(process.env.MaxFilesUpload) },
         ]),
         file_size_limit,
         unlinkMulter,
