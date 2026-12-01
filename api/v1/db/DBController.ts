@@ -123,17 +123,24 @@ export class DBController {
         await this.users.createIndex({ username: 1 }, { unique: true });
         await this.users.createIndex({ id: 1 }, { unique: true });
         await this.users.createIndex({ token: 1 }, { unique: true });
+        await this.users.createIndex({ email: 1 });
+        await this.users.createIndex({ unbanTime: 1 });
+        await this.users.createIndex({ firstLogin: 1 });
         await this.loggedIPs.createIndex({ id: 1 });
         await this.loggedIPs.createIndex({ ip: 1 });
         await this.passwordResetStates.createIndex(
             { createdAt: 1 },
             { expireAfterSeconds: Number(process.env.LinkExpire) * 60 },
         );
+        await this.passwordResetStates.createIndex({ state: 1, email: 1 });
+        await this.passwordResetStates.createIndex({ email: 1 });
         await this.sentEmails.dropIndexes();
         await this.sentEmails.createIndex(
             { sentAt: 1 },
             { expireAfterSeconds: Number(process.env.LinkExpire) * 60 },
         );
+        await this.sentEmails.createIndex({ userid: 1, sentAt: -1 });
+        await this.sentEmails.createIndex({ userip: 1, sentAt: -1 });
         if (!(await this.runtimeConfig.findOne({ id: "viewingEnabled" }))) {
             this.runtimeConfig.insertOne({
                 id: "viewingEnabled",
@@ -182,6 +189,40 @@ export class DBController {
             { date: 1 },
             { expireAfterSeconds: Number(process.env.FeedExpirationTime) },
         );
+
+        await this.followers.createIndex({ active: 1 });
+        await this.followers.createIndex({ target: 1, active: 1 });
+        await this.followers.createIndex({ target: 1, follower: 1 });
+        await this.followers.createIndex({ follower: 1, target: 1, active: 1 });
+
+        await this.oauthIDs.createIndex({ id: 1 });
+        await this.oauthIDs.createIndex({ id: 1, method: 1 });
+        await this.oauthIDs.createIndex({ method: 1, code: 1 });
+
+        await this.oauthStates.createIndex({ state: 1 });
+
+        await this.userFeed.createIndex({ userID: 1, date: -1 });
+        await this.userFeed.createIndex({ data: 1 });
+
+        await this.reports.createIndex({ resolved: 1, date: -1 });
+        await this.reports.createIndex({ type: 1, resolved: 1, date: -1 });
+        await this.reports.createIndex({ reportee: 1, resolved: 1, date: -1 });
+        await this.reports.createIndex({ reporter: 1, resolved: 1, date: -1 });
+        await this.reports.createIndex({ reporter: 1, reportee: 1 });
+
+        await this.projectStats.createIndex({
+            projectId: 1,
+            userId: 1,
+            type: 1,
+        });
+        await this.projectStats.createIndex({ projectId: 1 });
+
+        await this.messages.createIndex({ id: 1 });
+        await this.messages.createIndex({ receiver: 1, date: -1 });
+
+        await this.blocking.createIndex({ blocker: 1, target: 1, active: 1 });
+        await this.blocking.createIndex({ target: 1, active: 1 });
+        await this.blocking.createIndex({ target: 1 });
 
         if (!(await this.lastPolicyUpdates.findOne({ id: "privacyPolicy" }))) {
             this.lastPolicyUpdates.insertOne({
