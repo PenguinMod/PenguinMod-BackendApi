@@ -12,9 +12,13 @@ export default function (app: Application, utils: Utils): void {
 
             const page = handle_page(packet.page);
 
+            const default_after = Date.now() - 1000 * 60 * 60 * 24 * 14;
+            const after = new Date(Number(packet.after || default_after));
+
             const items = await utils.manager.misc.getWorstOffenders(
                 page,
                 Number(process.env.PageSize) || 20,
+                after,
             );
 
             res.status(200);

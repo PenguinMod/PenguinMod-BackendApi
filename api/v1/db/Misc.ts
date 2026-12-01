@@ -18,14 +18,13 @@ export class Misc {
     async getWorstOffenders(
         page: number,
         pageSize: number,
+        after: Date,
     ): Promise<mongodb.Document[]> {
-        const time_before = 1000 * 60 * 60 * 24 * 14;
-
         return await this.db.performance_logging
             .aggregate([
                 {
                     $match: {
-                        ts: { $gt: new Date(Date.now() - time_before) },
+                        ts: { $gt: after },
                     },
                 },
                 {
