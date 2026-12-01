@@ -29,11 +29,9 @@ export default function (app: Application, utils: Utils): void {
 
             await utils.manager.users.setBadges(data.id, badges);
 
-            const old_badges = res.locals.login.badges;
-
             let diff = "```diff\n";
-            const newDiff = badges.filter((x) => !old_badges?.includes(x));
-            const oldDiff = old_badges.filter((x) => !badges.includes(x));
+            const newDiff = badges.filter((x) => !data.badges?.includes(x));
+            const oldDiff = data.badges.filter((x) => !badges.includes(x));
             for (const word of newDiff) {
                 diff += `+ ${word}\n`;
             }
