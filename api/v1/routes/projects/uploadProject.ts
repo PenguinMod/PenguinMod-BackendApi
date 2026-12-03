@@ -256,6 +256,25 @@ export default function (app: Application, utils: Utils): void {
                 }
             }
 
+            const lastUpload = res.locals.login.fullMeta.lastUpload;
+            const now = Date.now();
+            const tooSoon = isDonator
+                ? lastUpload > now - 10 * 1000
+                : lastUpload >
+                  now - (Number(process.env.UploadCooldown) || 1000 * 60 * 8);
+            if (tooSoon && !hasModPerms && !isDonator) {
+                return res.status(400).json({
+                    error: "Uploaded in the last 8 minutes",
+                } satisfies ErrorT);
+            }
+
+            // TODO: make this atomic
+
+            await utils.manager.users.setLastUpload(
+                res.locals.login.id,
+                Date.now(),
+            );
+
             const unsized_thumbnail = readFileSync(req.files.thumbnail[0].path);
 
             let thumbnail;
@@ -327,25 +346,6 @@ export default function (app: Application, utils: Utils): void {
             if (res.locals.login.fullMeta.onWatchlist) {
                 watchlist.sendProjectUploadLog(projectID, title, username);
             }
-
-            const lastUpload = res.locals.login.fullMeta.lastUpload;
-            const now = Date.now();
-            const tooSoon = isDonator
-                ? lastUpload > now - 10 * 1000
-                : lastUpload >
-                  now - (Number(process.env.UploadCooldown) || 1000 * 60 * 8);
-            if (tooSoon && !hasModPerms && !isDonator) {
-                return res.status(400).json({
-                    error: "Uploaded in the last 8 minutes",
-                } satisfies ErrorT);
-            }
-
-            // TODO: make this atomic
-
-            await utils.manager.users.setLastUpload(
-                res.locals.login.id,
-                Date.now(),
-            );
 
             if (original_remix_project && !priv) {
                 const original_creator = original_remix_project.author.id;

@@ -185,10 +185,6 @@ export class DBController {
             { expiresAt: 1 },
             { expireAfterSeconds: 0 },
         );
-        await this.userFeed.createIndex(
-            { date: 1 },
-            { expireAfterSeconds: Number(process.env.FeedExpirationTime) },
-        );
 
         await this.followers.createIndex({ active: 1 });
         await this.followers.createIndex({ target: 1, active: 1 });
