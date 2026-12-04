@@ -38,6 +38,7 @@ export default function (app: Application, utils: Utils): void {
             for (const word of oldDiff) {
                 diff += `- ${word}\n`;
             }
+            diff += "```";
 
             sendAdminUserLog(
                 username,
