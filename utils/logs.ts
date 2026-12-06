@@ -87,7 +87,7 @@ async function postWebhook(
 
         if (!response.ok) {
             console.error(
-                `Webhook request failed: ${response.status} ${response.statusText}`,
+                `Webhook request failed: ${response.status} ${response.statusText}\n${JSON.stringify(payload, undefined, 2)}`,
             );
         }
     } catch (error: unknown) {
