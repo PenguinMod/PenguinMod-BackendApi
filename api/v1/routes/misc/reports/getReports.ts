@@ -17,7 +17,7 @@ import { z } from "zod";
 export const ReportResponseSchema = z
     .object({
         reporter: z.object({
-            username: UsernameSchema,
+            username: UsernameSchema.optional(),
             id: UserIdSchema,
         }),
         target: z.union([
