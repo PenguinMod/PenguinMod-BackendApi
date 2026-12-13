@@ -7,6 +7,7 @@ import {
     OldSearchType,
     ProjectData,
     ProjectInteraction,
+    ProjectStatItem,
     SearchInclude,
     Sort,
 } from "./types";
@@ -470,13 +471,17 @@ export class Projects {
         pageSize: number,
         getPrivate = false,
         getSoftRejected = false,
+        getHardRejected = false,
     ): Promise<ProjectData[]> {
-        const match: mongodb.Document = { author: author, hardReject: false };
+        const match: mongodb.Document = { author: author };
         if (!getPrivate) {
             match.public = true;
         }
         if (!getSoftRejected) {
             match.softRejected = false;
+        }
+        if (!getHardRejected) {
+            match.hardReject = false;
         }
 
         return await this.db.projects
@@ -929,6 +934,10 @@ export class Projects {
             { remix: original_id },
             { $set: { remix: new_id } },
         );
+    }
+
+    async getAllInteractions(user: UserId): Promise<ProjectStatItem[]> {
+        return await this.db.projectStats.find({ userId: user }).toArray();
     }
 
     async almostFeatured(

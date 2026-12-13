@@ -5,7 +5,7 @@ import { readFileSync } from "fs";
 import path from "path";
 import { DBController } from "./DBController";
 import Manager from "./Manager";
-import { OAuthMethod, UserData } from "./types";
+import { OAuthID, OAuthMethod, UserData } from "./types";
 import { makeUsername, projectId, UserId, userId, Username } from "./new-types";
 import { err, ok, Result } from "../../../utils/Result";
 const basePFP = readFileSync(
@@ -278,6 +278,12 @@ export class Authentication {
         const result = (await this.db.oauthIDs.find({ id }).toArray()).map(
             (x) => x.method,
         );
+
+        return result;
+    }
+
+    async getOAuthMethodData(id: UserId): Promise<OAuthID[]> {
+        const result = await this.db.oauthIDs.find({ id }).toArray();
 
         return result;
     }
