@@ -42,8 +42,8 @@ export default function (app: Application, utils: Utils): void {
             }
 
             sendAdminUserLog(
-                username,
-                target,
+                { username, id: res.locals.login.id },
+                { username: target, id: targetData.id },
                 "Admin or mod has updated user's permissions.",
                 0x7f3ddc,
                 fields,

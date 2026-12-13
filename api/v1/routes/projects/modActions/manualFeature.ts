@@ -38,7 +38,10 @@ export default function (app: Application, utils: Utils): void {
                 );
 
                 await utils.manager.projects.featureProject(projectID, true);
-                sendFeatureLog(projectID, title, author.username);
+                sendFeatureLog(projectID, title, {
+                    username: author.username,
+                    id: author.id,
+                });
 
                 const authorMeta = assertNonNull(
                     await utils.manager.users.getUserDataByID(author.id),
@@ -80,7 +83,7 @@ export default function (app: Application, utils: Utils): void {
                         URL: `${process.env.StudioURL}/#${projectID}`,
                     },
                 },
-                pmUserAuthor(username),
+                pmUserAuthor(username, res.locals.login.id),
                 0xe5df18,
             );
 

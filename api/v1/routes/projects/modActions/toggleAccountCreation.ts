@@ -28,7 +28,7 @@ export default function (app: Application, utils: Utils): void {
                         Status: String(toggle),
                     },
                 },
-                pmUserAuthor(username),
+                pmUserAuthor(username, res.locals.login.id),
                 0xaf1157,
             );
 

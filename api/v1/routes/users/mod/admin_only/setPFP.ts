@@ -83,7 +83,7 @@ export default function (app: Application, utils: Utils): void {
                         content: `${target}'s PFP has been updated by ${username}`,
                         fields: {},
                     },
-                    pmUserAuthor(username),
+                    pmUserAuthor(username, res.locals.login.id),
                     0xf4a220,
                 );
 

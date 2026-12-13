@@ -41,7 +41,7 @@ export default function (app: Application, utils: Utils): void {
                         URL: `${process.env.HomeURL}/profile?user=${target}`,
                     },
                 },
-                pmUserAuthor(target),
+                pmUserAuthor(target, userData.id),
                 0xff0000,
             );
 

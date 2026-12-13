@@ -8,7 +8,11 @@ import {
     userId,
     UserId,
 } from "../../../db/new-types";
-import { sendMultiReportLog, sendReportLog } from "../../../../../utils/logs";
+import {
+    ReportTargetData,
+    sendMultiReportLog,
+    sendReportLog,
+} from "../../../../../utils/logs";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
 import { ProjectIdSchema, ReportTypeSchema } from "../../../db/types";
@@ -135,10 +139,12 @@ export default function (app: Application, utils: Utils): void {
 
                 // TODO: investigate whether this actually works correctly or not
                 sendMultiReportLog(
-                    username,
-                    reporterID,
-                    target,
-                    targetID,
+                    { username, id: reporterID },
+                    {
+                        type,
+                        name: target,
+                        id: targetID,
+                    } as ReportTargetData,
                     report,
                 );
                 return;
@@ -151,7 +157,15 @@ export default function (app: Application, utils: Utils): void {
                 reporterID,
             );
 
-            sendReportLog(type, username, targetID, target, report);
+            sendReportLog(
+                username,
+                {
+                    type,
+                    name: target,
+                    id: targetID,
+                } as ReportTargetData,
+                report,
+            );
 
             res.status(200).json({ success: true });
         },

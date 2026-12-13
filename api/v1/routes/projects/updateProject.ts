@@ -227,7 +227,10 @@ export default function (app: Application, utils: Utils): void {
             sendCreationLog(username, projectID, title, "update", 0x3dc2ad);
 
             if (res.locals.login.fullMeta.onWatchlist) {
-                watchlist.sendProjectUpdateLog(projectID, title, username);
+                watchlist.sendProjectUpdateLog(projectID, title, {
+                    username,
+                    id: res.locals.login.id,
+                });
             }
 
             await utils.manager.users.setLastUpload(

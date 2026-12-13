@@ -7,11 +7,7 @@ import {
     validateEmail,
 } from "../../../../../utils/misc";
 import rateLimit from "express-rate-limit";
-import {
-    pmUserAuthor,
-    sendAdminLog,
-    sendCreationLog,
-} from "../../../../../utils/logs";
+import { sendAdminLog, sendCreationLog } from "../../../../../utils/logs";
 import { parseBirthday } from "../../../../../utils/auth";
 import { makeUsername } from "../../../db/new-types";
 
@@ -59,7 +55,7 @@ export default function (app: Application, utils: Utils): void {
                             content: `<@${disc_id}> evil doer is doing evil maybe`,
                             fields: {},
                         },
-                        pmUserAuthor("system"),
+                        undefined,
                         0xcc0000,
                         {
                             users: [disc_id],

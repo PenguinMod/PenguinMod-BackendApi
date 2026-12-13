@@ -39,8 +39,8 @@ export default function (app: Application, utils: Utils): void {
             );
 
             sendAdminUserLog(
-                username,
-                target,
+                { username, id: res.locals.login.id },
+                { username: target, id: targetData.id },
                 "Admin or mod has updated user's featured project.",
                 0xc1e518,
                 {

@@ -34,7 +34,7 @@ export default function (app: Application, utils: Utils): void {
             await utils.manager.messages.dispute(messageID, dispute);
 
             disputeLog(
-                username,
+                { username, id: res.locals.login.id },
                 messageID,
                 message.message,
                 dispute,

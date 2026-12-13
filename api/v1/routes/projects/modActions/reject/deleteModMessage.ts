@@ -27,7 +27,7 @@ export default function (app: Application, utils: Utils): void {
                         ),
                     },
                 },
-                pmUserAuthor(username),
+                pmUserAuthor(username, res.locals.login.id),
             );
 
             await utils.manager.messages.deleteMessage(messageID);

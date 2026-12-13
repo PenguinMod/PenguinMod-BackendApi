@@ -44,7 +44,7 @@ export default function (app: Application, utils: Utils): void {
                         Date: new Date().toISOString(),
                     },
                 },
-                pmUserAuthor(username),
+                pmUserAuthor(username, res.locals.login.id),
                 0xff33de,
             );
 

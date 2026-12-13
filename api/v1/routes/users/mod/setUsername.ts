@@ -27,8 +27,8 @@ export default function (app: Application, utils: Utils): void {
             );
 
             sendAdminUserLog(
-                username,
-                String(packet.newUsername),
+                { username, id: res.locals.login.id },
+                { username: String(packet.newUsername), id: targetData.id },
                 `Admin or mod has updated user's username.`,
                 0xf47420,
                 {

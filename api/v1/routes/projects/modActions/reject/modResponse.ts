@@ -31,7 +31,7 @@ export default function (app: Application, utils: Utils): void {
             );
 
             modResponse(
-                username,
+                { username, id: res.locals.login.id },
                 dispute.receiver,
                 id,
                 assertNonNull(dispute.dispute),

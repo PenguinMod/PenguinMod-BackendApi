@@ -21,7 +21,13 @@ export default function (app: Application, utils: Utils): void {
 
             await utils.manager.users.toggleWatchlist(data.id, enabled);
 
-            watchlist.putOnWatchlist(target, res.locals.login.username);
+            watchlist.putOnWatchlist(
+                { username: target, id: data.id },
+                {
+                    username: res.locals.login.username,
+                    id: res.locals.login.id,
+                },
+            );
 
             res.status(200).json({ success: true });
         },

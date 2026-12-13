@@ -43,7 +43,7 @@ export default function (app: Application, utils: Utils): void {
                         URL: `${process.env.StudioURL}/#${newId}`,
                     },
                 },
-                pmUserAuthor(username),
+                pmUserAuthor(username, res.locals.login.id),
                 0xc6be27,
             );
 

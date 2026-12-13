@@ -39,7 +39,7 @@ export default function (app: Application, utils: Utils): void {
                         Reason: `\`\`\`\n${reason}\n\`\`\``,
                     },
                 },
-                pmUserAuthor(username),
+                pmUserAuthor(username, res.locals.login.id),
                 0xc40404,
             );
 

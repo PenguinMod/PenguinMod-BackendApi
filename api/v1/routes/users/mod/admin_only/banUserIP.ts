@@ -35,7 +35,7 @@ export default function (app: Application, utils: Utils): void {
                         Target: target,
                     },
                 },
-                pmUserAuthor(username),
+                pmUserAuthor(username, res.locals.login.id),
                 toggle ? 0xc40404 : 0x45efc6,
             );
 

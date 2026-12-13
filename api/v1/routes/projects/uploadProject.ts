@@ -344,7 +344,10 @@ export default function (app: Application, utils: Utils): void {
             sendCreationLog(username, projectID, title, "upload", 0x4a7fb5);
 
             if (res.locals.login.fullMeta.onWatchlist) {
-                watchlist.sendProjectUploadLog(projectID, title, username);
+                watchlist.sendProjectUploadLog(projectID, title, {
+                    username,
+                    id: userid,
+                });
             }
 
             if (original_remix_project && !priv) {

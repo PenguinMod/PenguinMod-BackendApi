@@ -25,6 +25,11 @@ type AdminLogData = {
     fields: Record<string, string>;
 };
 
+type UserData = {
+    username: string;
+    id: UserId;
+};
+
 const webhooks = {
     heat: process.env.HeatWebhook,
     report: process.env.ReportWebhook,
@@ -40,8 +45,12 @@ const homeUrl = process.env.HomeURL ?? "";
 const studioUrl = process.env.StudioURL ?? "";
 const apiUrl = process.env.ApiURL ?? "";
 
-function profileUrl(username: string): string {
+function profileUrlName(username: string): string {
     return `${homeUrl}/profile?user=${encodeURIComponent(username)}`;
+}
+
+function profileUrlID(id: UserId): string {
+    return `${homeUrl}/profile?id=${encodeURIComponent(id)}`;
 }
 
 function projectUrl(id: ProjectId): string {
@@ -57,11 +66,16 @@ function codeBlock(value: string, type?: string): string {
     return `\`\`\`${type ? type : ""}\n${value.replace(/```/g, "'''")}\n\`\`\``;
 }
 
-function pmUserAuthor(username: string): WebhookAuthor {
+function pmUserAuthor(username: string, id: UserId | null): WebhookAuthor {
+    const icon_url =
+        `${apiUrl}/api/v1/users/getpfp?` +
+        (id
+            ? `id=${encodeURIComponent(id)}`
+            : `username=${encodeURIComponent(username)}`);
     return {
         name: username,
-        icon_url: `${apiUrl}/api/v1/users/getpfp?username=${encodeURIComponent(username)}`,
-        url: profileUrl(username),
+        icon_url,
+        url: id ? profileUrlID(id) : profileUrlName(username),
     };
 }
 
@@ -137,35 +151,52 @@ function sendRenameLog(
                     { name: "Old Username", value: `\`${oldUsername}\`` },
                     { name: "New Username", value: `\`${newUsername}\`` },
                     { name: "ID", value: `\`${id}\`` },
-                    { name: "URL", value: profileUrl(newUsername) },
+                    { name: "URL", value: profileUrlID(id) },
                 ],
-                author: pmUserAuthor(newUsername),
+                author: pmUserAuthor(newUsername, id),
                 timestamp: new Date().toISOString(),
             },
         ],
     });
 }
 
+export type ReportTargetData = {
+    name: string;
+} & (
+    | {
+          type: "user";
+          id: UserId;
+      }
+    | {
+          type: "project";
+          id: ProjectId;
+      }
+);
+
 function sendReportLog(
-    type: "project" | "user",
     username: string,
-    targetID: UserId | ProjectId,
-    target: string,
+    targetData: ReportTargetData,
     reason: string,
 ): void {
     postWebhook(webhooks.report, {
-        content: `${username} reported ${target}`,
+        content: `${username} reported ${targetData.name}`,
         embeds: [
             {
-                title: `${target} was reported`,
+                title: `${targetData.name} was reported`,
                 color: 0xff0000,
                 fields: [
-                    { name: "Type", value: `\`${type}\`` },
+                    { name: "Type", value: `\`${targetData.type}\`` },
                     { name: "Reported by", value: username },
-                    { name: "Target", value: `${target}, (\`${targetID}\`)` },
+                    {
+                        name: "Target",
+                        value: `${targetData.name}, (\`${targetData.id}\`)`,
+                    },
                     { name: "Reason", value: codeBlock(reason) },
                 ],
-                author: type === "user" ? pmUserAuthor(target) : undefined,
+                author:
+                    targetData.type === "user"
+                        ? pmUserAuthor(targetData.name, targetData.id)
+                        : undefined,
                 timestamp: new Date().toISOString(),
             },
         ],
@@ -173,25 +204,32 @@ function sendReportLog(
 }
 
 function sendMultiReportLog(
-    username: string,
-    id: UserId,
-    target: string,
-    targetID: UserId | ProjectId,
+    user: UserData,
+    targetData: ReportTargetData,
     reason: string,
 ): void {
     postWebhook(webhooks.report, {
-        content: `${username} reported ${target}`,
+        content: `${user.username} reported ${targetData.name}`,
         embeds: [
             {
                 title: "Multiple Reports",
                 color: 0xff0000,
                 fields: [
-                    { name: "Reporter", value: `${username} (\`${id}\`)` },
-                    { name: "Target", value: `${target} (\`${targetID}\`)` },
+                    {
+                        name: "Reporter",
+                        value: `${user.username} (\`${user.id}\`)`,
+                    },
+                    {
+                        name: "Target",
+                        value: `${targetData.name} (\`${targetData.id}\`)`,
+                    },
                     { name: "Reason", value: codeBlock(reason) },
-                    { name: "URL", value: profileUrl(username) },
+                    { name: "URL", value: profileUrlID(user.id) },
                 ],
-                author: pmUserAuthor(target),
+                author:
+                    targetData.type === "user"
+                        ? pmUserAuthor(targetData.name, targetData.id)
+                        : undefined,
                 timestamp: new Date().toISOString(),
             },
         ],
@@ -199,8 +237,8 @@ function sendMultiReportLog(
 }
 
 function sendAdminUserLog(
-    username: string,
-    target: string,
+    user: UserData,
+    target: UserData,
     action: string,
     color = 0xff0000,
     extraFields: Record<string, string> = {},
@@ -208,22 +246,22 @@ function sendAdminUserLog(
     sendAdminLog(
         {
             action,
-            content: `${username}: ${action}, Target: ${target}`,
+            content: `${user.username}: ${action}, Target: ${target.username}`,
             fields: {
-                Mod: username,
-                Target: target,
+                Mod: user.username,
+                Target: target.username,
                 ...extraFields,
-                URL: profileUrl(target),
+                URL: profileUrlID(target.id),
             },
         },
-        pmUserAuthor(username),
+        pmUserAuthor(user.username, user.id),
         color,
     );
 }
 
 function sendAdminLog(
     data: AdminLogData,
-    author: WebhookAuthor,
+    author: WebhookAuthor | undefined,
     color = 0xff0000,
     allowed_mentions?: Record<string, unknown>,
 ): void {
@@ -245,7 +283,7 @@ function sendAdminLog(
 }
 
 function disputeLog(
-    username: string,
+    user: UserData,
     originalID: MessageId,
     originalReason: BaseMessage,
     reply: string,
@@ -253,10 +291,10 @@ function disputeLog(
     color = 0x8fdc3d,
 ): void {
     postWebhook(webhooks.messages, {
-        content: `${username} replied to moderator message`,
+        content: `${user.username} replied to moderator message`,
         embeds: [
             {
-                title: `Reply by ${username}`,
+                title: `Reply by ${user.username}`,
                 color,
                 fields: [
                     { name: "\u200B", value: codeBlock(reply) },
@@ -272,7 +310,7 @@ function disputeLog(
                             : "(not applicable)",
                     },
                 ],
-                author: pmUserAuthor(username),
+                author: pmUserAuthor(user.username, user.id),
                 timestamp: new Date().toISOString(),
             },
         ],
@@ -280,7 +318,7 @@ function disputeLog(
 }
 
 function modResponse(
-    approver: string,
+    approver: UserData,
     disputer: string,
     messageID: string,
     originalDispute: string,
@@ -288,10 +326,10 @@ function modResponse(
     color = 0x70066e,
 ): void {
     postWebhook(webhooks.messages, {
-        content: `${approver} responded to reply from ${disputer}`,
+        content: `${approver.username} responded to reply from ${disputer}`,
         embeds: [
             {
-                title: `${approver} responded to a reply`,
+                title: `${approver.username} responded to a reply`,
                 color,
                 fields: [
                     { name: "\u200B", value: codeBlock(reply) },
@@ -301,7 +339,7 @@ function modResponse(
                     },
                     { name: "Message ID", value: `\`(${messageID})\`` },
                 ],
-                author: pmUserAuthor(approver),
+                author: pmUserAuthor(approver.username, approver.id),
                 timestamp: new Date().toISOString(),
             },
         ],
@@ -309,34 +347,35 @@ function modResponse(
 }
 
 function modMessage(
-    approver: string,
+    approver: UserData,
     target: string,
     messageID: string,
     message: string,
     color = 0x70066e,
 ): void {
     postWebhook(webhooks.messages, {
-        content: `${approver} messaged ${target}`,
+        content: `${approver.username} messaged ${target}`,
         embeds: [
             {
-                title: `${approver} messaged ${target}`,
+                title: `${approver.username} messaged ${target}`,
                 color,
                 fields: [
                     { name: "\u200B", value: codeBlock(message) },
                     { name: "Message ID", value: `\`(${messageID})\`` },
                 ],
-                author: pmUserAuthor(approver),
+                author: pmUserAuthor(approver.username, approver.id),
                 timestamp: new Date().toISOString(),
             },
         ],
     });
 }
 
+// TODO: clean this up to be more type safe
 function sendCreationLog(
     username: string,
     id: ProjectId | UserId,
     name: string,
-    type: string,
+    type: "account" | "upload" | "update",
     color = 0x25da5b,
 ): void {
     const isAccount = type === "account";
@@ -355,16 +394,16 @@ function sendCreationLog(
             {
                 name: "URL",
                 value: isAccount
-                    ? profileUrl(username)
+                    ? profileUrlID(id as UserId)
                     : projectUrl(id as ProjectId),
             },
         ],
-        author: pmUserAuthor(username),
+        author: isAccount ? pmUserAuthor(username, id as UserId) : undefined,
         description: isAccount ? "" : `Project ID: \`${id}\``,
         timestamp: new Date().toISOString(),
     };
 
-    if (type === "upload" || isProjectUpdate) {
+    if (!isAccount) {
         embed.image = { url: projectThumbnailUrl(id as ProjectId, true) };
     }
 
@@ -378,7 +417,7 @@ function sendCreationLog(
     });
 }
 
-function sendFeatureLog(id: ProjectId, title: string, creator: string): void {
+function sendFeatureLog(id: ProjectId, title: string, creator: UserData): void {
     const projectTitle = title.substring(0, 250);
 
     postWebhook(webhooks.featured, {
@@ -390,17 +429,21 @@ function sendFeatureLog(id: ProjectId, title: string, creator: string): void {
                 image: { url: projectThumbnailUrl(id) },
                 color: 16771677,
                 url: projectUrl(id),
-                author: pmUserAuthor(creator),
+                author: pmUserAuthor(creator.username, creator.id),
             },
         ],
     });
 }
 
 const watchlist = {
-    sendProjectUploadLog(id: ProjectId, title: string, creator: string): void {
+    sendProjectUploadLog(
+        id: ProjectId,
+        title: string,
+        creator: UserData,
+    ): void {
         const projectTitle = title.substring(0, 250);
         postWebhook(webhooks.watchlist, {
-            content: `**${projectTitle}** has been uploaded by ${creator}`,
+            content: `**${projectTitle}** has been uploaded by ${creator.username}`,
             embeds: [
                 {
                     title: projectTitle,
@@ -408,16 +451,20 @@ const watchlist = {
                     image: { url: projectThumbnailUrl(id) },
                     color: 0xbf8939,
                     url: projectUrl(id),
-                    author: pmUserAuthor(creator),
+                    author: pmUserAuthor(creator.username, creator.id),
                 },
             ],
         });
     },
 
-    sendProjectUpdateLog(id: ProjectId, title: string, creator: string): void {
+    sendProjectUpdateLog(
+        id: ProjectId,
+        title: string,
+        creator: UserData,
+    ): void {
         const projectTitle = title.substring(0, 250);
         postWebhook(webhooks.watchlist, {
-            content: `**${projectTitle}** has been updated by ${creator}`,
+            content: `**${projectTitle}** has been updated by ${creator.username}`,
             embeds: [
                 {
                     title: projectTitle,
@@ -425,7 +472,7 @@ const watchlist = {
                     image: { url: projectThumbnailUrl(id) },
                     color: 0xbf8939,
                     url: projectUrl(id),
-                    author: pmUserAuthor(creator),
+                    author: pmUserAuthor(creator.username, creator.id),
                 },
             ],
         });
@@ -444,21 +491,21 @@ const watchlist = {
                     description: `User ID: \`${id}\``,
                     color: 0xcecd77,
                     url: `${homeUrl}/profile?id=${encodeURIComponent(id)}`,
-                    author: pmUserAuthor(newUsername),
+                    author: pmUserAuthor(newUsername, id),
                 },
             ],
         });
     },
 
-    putOnWatchlist(user: string, admin: string): void {
+    putOnWatchlist(user: UserData, admin: UserData): void {
         postWebhook(webhooks.watchlist, {
-            content: `**${user}** has been put on the watchlist by ${admin}`,
+            content: `**${user.username}** has been put on the watchlist by ${admin.username}`,
             embeds: [
                 {
-                    title: `${user} is now on the watchlist`,
+                    title: `${user.username} is now on the watchlist`,
                     color: 0xdba678,
-                    url: profileUrl(user),
-                    author: pmUserAuthor(admin),
+                    url: profileUrlID(user.id),
+                    author: pmUserAuthor(admin.username, admin.id),
                 },
             ],
         });

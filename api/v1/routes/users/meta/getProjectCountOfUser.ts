@@ -3,8 +3,8 @@ import type { Utils } from "../../../../../index";
 import { makeUsername } from "../../../db/new-types";
 
 export default function (app: Application, utils: Utils): void {
-    app.post("/api/v1/users/getprojectcountofuser", async function (req, res) {
-        const packet = req.body;
+    app.get("/api/v1/users/getprojectcountofuser", async function (req, res) {
+        const packet = req.query;
 
         const target = makeUsername(String(packet.target));
 

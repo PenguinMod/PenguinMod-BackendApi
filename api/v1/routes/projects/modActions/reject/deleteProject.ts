@@ -46,7 +46,7 @@ export default function (app: Application, utils: Utils): void {
                             Author: metadata.author.username,
                         },
                     },
-                    pmUserAuthor(username),
+                    pmUserAuthor(username, res.locals.login.id),
                     0x912323,
                 );
 

@@ -41,7 +41,7 @@ export default function (app: Application, utils: Utils): void {
                         "Target IP": `\`${targetIP}\``,
                     },
                 },
-                pmUserAuthor(username),
+                pmUserAuthor(username, res.locals.login.id),
                 toggle ? 0xc40404 : 0x45efc6,
             );
 

@@ -47,7 +47,7 @@ export default function (app: Application, utils: Utils): void {
             }
 
             sendAdminUserLog(
-                username,
+                { username, id: res.locals.login.id },
                 targets[0],
                 `Admin has updated ${targets.length} user's badges.`,
                 0x3d4ddc,

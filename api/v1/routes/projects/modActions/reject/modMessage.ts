@@ -29,7 +29,12 @@ export default function (app: Application, utils: Utils): void {
                 disputable,
             );
 
-            modMessage(username, target, id, message);
+            modMessage(
+                { username, id: res.locals.login.id },
+                target,
+                id,
+                message,
+            );
 
             res.status(200).json({ success: true });
         },

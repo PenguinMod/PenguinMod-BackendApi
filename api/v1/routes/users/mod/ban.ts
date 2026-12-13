@@ -94,7 +94,7 @@ export default function (app: Application, utils: Utils): void {
                     content: `${username} ${toggle ? "" : "un"}banned ${target}`,
                     fields,
                 },
-                pmUserAuthor(username),
+                pmUserAuthor(username, res.locals.login.id),
                 toggle ? 0xc40404 : 0x45efc6,
             );
 
