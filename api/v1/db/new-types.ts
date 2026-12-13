@@ -10,6 +10,11 @@ function createULIDConstructor<G>(name: string): (input: string) => G {
         }
         */
 
+        // evil
+        if (input === "undefined") {
+            return "" as G;
+        }
+
         return input as G;
     };
 }
@@ -19,6 +24,10 @@ export const userId = createULIDConstructor<UserId>("UserId");
 
 export type ProjectId = Guid<"project">;
 export function projectId(input: string): ProjectId {
+    // evil
+    if (input === "undefined") {
+        return "" as ProjectId;
+    }
     return input as ProjectId;
 }
 
