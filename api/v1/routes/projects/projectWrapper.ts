@@ -52,7 +52,9 @@ export default function (app: Application, utils: Utils): void {
             const assets =
                 await utils.manager.projects.getProjectAssets(projectID);
 
-            return res.send({ project, assets });
+            const isUrls = assets.length > 0 && Object.hasOwn(assets[0], "url");
+
+            return res.send({ project, assets, isUrls });
         },
     );
 }
