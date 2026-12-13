@@ -147,7 +147,7 @@ function sendRenameLog(
 }
 
 function sendReportLog(
-    type: string,
+    type: "project" | "user",
     username: string,
     targetID: UserId | ProjectId,
     target: string,
@@ -165,7 +165,7 @@ function sendReportLog(
                     { name: "Target", value: `${target}, (\`${targetID}\`)` },
                     { name: "Reason", value: codeBlock(reason) },
                 ],
-                author: pmUserAuthor(target),
+                author: type === "user" ? pmUserAuthor(target) : undefined,
                 timestamp: new Date().toISOString(),
             },
         ],
