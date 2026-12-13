@@ -99,50 +99,51 @@ import * as r93 from "./users/mod/admin_only/deleteAccount"; // users/mod/admin_
 import * as r94 from "./users/mod/admin_only/getAllAccountsWithIP"; // users/mod/admin_only/getAllAccountsWithIP
 import * as r95 from "./users/mod/admin_only/getAllIPs"; // users/mod/admin_only/getAllIPs
 import * as r96 from "./users/mod/admin_only/getEmail"; // users/mod/admin_only/getEmail
-import * as r97 from "./users/mod/admin_only/getUserStats"; // users/mod/admin_only/getUserStats
-import * as r98 from "./users/mod/admin_only/getperformancemongostuff"; // users/mod/admin_only/getperformancemongostuff
-import * as r99 from "./users/mod/admin_only/massBan"; // users/mod/admin_only/massBan
-import * as r100 from "./users/mod/admin_only/setBadges"; // users/mod/admin_only/setBadges
-import * as r101 from "./users/mod/admin_only/setEmailVerified"; // users/mod/admin_only/setEmailVerified
-import * as r102 from "./users/mod/admin_only/setPFP"; // users/mod/admin_only/setPFP
-import * as r103 from "./users/mod/admin_only/verifyFollowers"; // users/mod/admin_only/verifyFollowers
-import * as r104 from "./users/mod/ban"; // users/mod/ban
-import * as r105 from "./users/mod/getAlts"; // users/mod/getAlts
-import * as r106 from "./users/mod/getDisputes"; // users/mod/getDisputes
-import * as r107 from "./users/mod/getMessageThread"; // users/mod/getMessageThread
-import * as r108 from "./users/mod/getadmins"; // users/mod/getadmins
-import * as r109 from "./users/mod/getmods"; // users/mod/getmods
-import * as r110 from "./users/mod/putOnWatchlist"; // users/mod/putOnWatchlist
-import * as r111 from "./users/mod/setBioAdmin"; // users/mod/setBioAdmin
-import * as r112 from "./users/mod/setFeaturedProjectAdmin"; // users/mod/setFeaturedProjectAdmin
-import * as r113 from "./users/mod/setUsername"; // users/mod/setUsername
-import * as r114 from "./users/oauth/addMethod/addOAuthMethod"; // users/oauth/addMethod/addOAuthMethod
-import * as r115 from "./users/oauth/addMethod/githubCallback"; // users/oauth/addMethod/githubCallback
-import * as r116 from "./users/oauth/addMethod/googleCallback"; // users/oauth/addMethod/googleCallback
-import * as r117 from "./users/oauth/addMethod/scratchCallback"; // users/oauth/addMethod/scratchCallback
-import * as r118 from "./users/oauth/addPassword/addPassword"; // users/oauth/addPassword/addPassword
-import * as r119 from "./users/oauth/addPassword/githubCallbackFinal"; // users/oauth/addPassword/githubCallbackFinal
-import * as r120 from "./users/oauth/addPassword/githubCallbackIntermediate"; // users/oauth/addPassword/githubCallbackIntermediate
-import * as r121 from "./users/oauth/addPassword/googleCallbackFinal"; // users/oauth/addPassword/googleCallbackFinal
-import * as r122 from "./users/oauth/addPassword/googleCallbackIntermediate"; // users/oauth/addPassword/googleCallbackIntermediate
-import * as r123 from "./users/oauth/addPassword/scratchCallbackFinal"; // users/oauth/addPassword/scratchCallbackFinal
-import * as r124 from "./users/oauth/addPassword/scratchCallbackIntermediate"; // users/oauth/addPassword/scratchCallbackIntermediate
-import * as r125 from "./users/oauth/createAccount/createOAuthAccount"; // users/oauth/createAccount/createOAuthAccount
-import * as r126 from "./users/oauth/createAccount/githubCallback"; // users/oauth/createAccount/githubCallback
-import * as r127 from "./users/oauth/createAccount/googleCallback"; // users/oauth/createAccount/googleCallback
-import * as r128 from "./users/oauth/createAccount/scratchCallback"; // users/oauth/createAccount/scratchCallback
-import * as r129 from "./users/oauth/getottcode"; // users/oauth/getottcode
-import * as r130 from "./users/oauth/gettokenfromonetimecode"; // users/oauth/gettokenfromonetimecode
-import * as r131 from "./users/oauth/login/githubCallback"; // users/oauth/login/githubCallback
-import * as r132 from "./users/oauth/login/googleCallback"; // users/oauth/login/googleCallback
-import * as r133 from "./users/oauth/login/loginOAuthAccount"; // users/oauth/login/loginOAuthAccount
-import * as r134 from "./users/oauth/login/scratchCallback"; // users/oauth/login/scratchCallback
-import * as r135 from "./users/oauth/removeMethod/removeOAuthMethod"; // users/oauth/removeMethod/removeOAuthMethod
-import * as r136 from "./users/profile"; // users/profile
-import * as r137 from "./users/requestRankUp"; // users/requestRankUp
-import * as r138 from "./users/setEmail"; // users/setEmail
-import * as r139 from "./users/userExists"; // users/userExists
-import * as r140 from "./users/userFromCode"; // users/userFromCode
+import * as r97 from "./users/mod/admin_only/getUserData"; // users/mod/admin_only/getUserData
+import * as r98 from "./users/mod/admin_only/getUserStats"; // users/mod/admin_only/getUserStats
+import * as r99 from "./users/mod/admin_only/getperformancemongostuff"; // users/mod/admin_only/getperformancemongostuff
+import * as r100 from "./users/mod/admin_only/massBan"; // users/mod/admin_only/massBan
+import * as r101 from "./users/mod/admin_only/setBadges"; // users/mod/admin_only/setBadges
+import * as r102 from "./users/mod/admin_only/setEmailVerified"; // users/mod/admin_only/setEmailVerified
+import * as r103 from "./users/mod/admin_only/setPFP"; // users/mod/admin_only/setPFP
+import * as r104 from "./users/mod/admin_only/verifyFollowers"; // users/mod/admin_only/verifyFollowers
+import * as r105 from "./users/mod/ban"; // users/mod/ban
+import * as r106 from "./users/mod/getAlts"; // users/mod/getAlts
+import * as r107 from "./users/mod/getDisputes"; // users/mod/getDisputes
+import * as r108 from "./users/mod/getMessageThread"; // users/mod/getMessageThread
+import * as r109 from "./users/mod/getadmins"; // users/mod/getadmins
+import * as r110 from "./users/mod/getmods"; // users/mod/getmods
+import * as r111 from "./users/mod/putOnWatchlist"; // users/mod/putOnWatchlist
+import * as r112 from "./users/mod/setBioAdmin"; // users/mod/setBioAdmin
+import * as r113 from "./users/mod/setFeaturedProjectAdmin"; // users/mod/setFeaturedProjectAdmin
+import * as r114 from "./users/mod/setUsername"; // users/mod/setUsername
+import * as r115 from "./users/oauth/addMethod/addOAuthMethod"; // users/oauth/addMethod/addOAuthMethod
+import * as r116 from "./users/oauth/addMethod/githubCallback"; // users/oauth/addMethod/githubCallback
+import * as r117 from "./users/oauth/addMethod/googleCallback"; // users/oauth/addMethod/googleCallback
+import * as r118 from "./users/oauth/addMethod/scratchCallback"; // users/oauth/addMethod/scratchCallback
+import * as r119 from "./users/oauth/addPassword/addPassword"; // users/oauth/addPassword/addPassword
+import * as r120 from "./users/oauth/addPassword/githubCallbackFinal"; // users/oauth/addPassword/githubCallbackFinal
+import * as r121 from "./users/oauth/addPassword/githubCallbackIntermediate"; // users/oauth/addPassword/githubCallbackIntermediate
+import * as r122 from "./users/oauth/addPassword/googleCallbackFinal"; // users/oauth/addPassword/googleCallbackFinal
+import * as r123 from "./users/oauth/addPassword/googleCallbackIntermediate"; // users/oauth/addPassword/googleCallbackIntermediate
+import * as r124 from "./users/oauth/addPassword/scratchCallbackFinal"; // users/oauth/addPassword/scratchCallbackFinal
+import * as r125 from "./users/oauth/addPassword/scratchCallbackIntermediate"; // users/oauth/addPassword/scratchCallbackIntermediate
+import * as r126 from "./users/oauth/createAccount/createOAuthAccount"; // users/oauth/createAccount/createOAuthAccount
+import * as r127 from "./users/oauth/createAccount/githubCallback"; // users/oauth/createAccount/githubCallback
+import * as r128 from "./users/oauth/createAccount/googleCallback"; // users/oauth/createAccount/googleCallback
+import * as r129 from "./users/oauth/createAccount/scratchCallback"; // users/oauth/createAccount/scratchCallback
+import * as r130 from "./users/oauth/getottcode"; // users/oauth/getottcode
+import * as r131 from "./users/oauth/gettokenfromonetimecode"; // users/oauth/gettokenfromonetimecode
+import * as r132 from "./users/oauth/login/githubCallback"; // users/oauth/login/githubCallback
+import * as r133 from "./users/oauth/login/googleCallback"; // users/oauth/login/googleCallback
+import * as r134 from "./users/oauth/login/loginOAuthAccount"; // users/oauth/login/loginOAuthAccount
+import * as r135 from "./users/oauth/login/scratchCallback"; // users/oauth/login/scratchCallback
+import * as r136 from "./users/oauth/removeMethod/removeOAuthMethod"; // users/oauth/removeMethod/removeOAuthMethod
+import * as r137 from "./users/profile"; // users/profile
+import * as r138 from "./users/requestRankUp"; // users/requestRankUp
+import * as r139 from "./users/setEmail"; // users/setEmail
+import * as r140 from "./users/userExists"; // users/userExists
+import * as r141 from "./users/userFromCode"; // users/userFromCode
 
 export const routes: Array<{endpoint?: RouteConfig, default: (app: Express, utils: Utils) => void}> = [
   r0,
@@ -286,6 +287,7 @@ export const routes: Array<{endpoint?: RouteConfig, default: (app: Express, util
   r138,
   r139,
   r140,
+  r141,
 ];
 
 export function registerRoutes(app: Express, utils: Utils): void {
