@@ -21,6 +21,7 @@ export default function (app: Application, utils: Utils): void {
             const packet = req.query;
 
             const projectID = projectId(String(packet.projectId));
+            const getAssets = String(packet.assets) !== "false";
 
             const metadata =
                 await utils.manager.projects.getProjectMetadata(projectID);
@@ -49,8 +50,9 @@ export default function (app: Application, utils: Utils): void {
             const project =
                 await utils.manager.projects.getProjectFile(projectID);
 
-            const assets =
-                await utils.manager.projects.getProjectAssets(projectID);
+            const assets = getAssets
+                ? await utils.manager.projects.getProjectAssets(projectID)
+                : [];
 
             const isUrls = assets.length > 0 && Object.hasOwn(assets[0], "url");
 
