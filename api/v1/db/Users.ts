@@ -1,9 +1,9 @@
+import { Contact, LibraryResponse } from "node-mailjet";
 import { escapeRegex } from "../../../utils/misc";
 import { DBController } from "./DBController";
 import Manager from "./Manager";
 import { makeUsername, ProjectId, UserId, Username } from "./new-types";
 import { EmailType, ExtFeedItem, FeedType, UserData } from "./types";
-import Mailjet from "node-mailjet";
 
 export class Users {
     db: DBController;
@@ -648,13 +648,8 @@ export class Users {
             type,
         });
 
-        const mailjet = new Mailjet({
-            apiKey: process.env.MJApiKeyPublic,
-            apiSecret: process.env.MJApiKeyPrivate,
-        });
-
         try {
-            await mailjet.post("send", { version: "v3.1" }).request({
+            await this.db.mailjet.post("send", { version: "v3.1" }).request({
                 Messages: [
                     {
                         // TODO: don't hardcode email addr, move to env
@@ -674,6 +669,20 @@ export class Users {
                     },
                 ],
             });
+
+            const contactResponse = (await this.db.mailjet
+                .get("contact", { version: "v3" })
+                .id(email)
+                .request()) as LibraryResponse<Contact.GetContactResponse>;
+
+            const contactId = contactResponse.body.Data?.[0]?.ID;
+
+            if (contactId) {
+                await this.db.mailjet
+                    .delete("contacts", { version: "v4" })
+                    .id(contactId)
+                    .request();
+            }
         } catch (e) {
             console.error(`mail error: ${e}`);
             return "MailjetError";

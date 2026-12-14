@@ -27,6 +27,7 @@ import {
     UserBlock,
     UserData,
 } from "./types";
+import Mailjet from "node-mailjet";
 
 export class DBController {
     client: MongoClient;
@@ -61,6 +62,8 @@ export class DBController {
     bb_upload_urls: Record<string, BBUploadURL> = {};
 
     using_backblaze = String(process.env.UseBackblaze) === "true";
+
+    mailjet: Mailjet;
 
     constructor() {
         // TODO: add more indexes
@@ -115,6 +118,11 @@ export class DBController {
             retryOptions: {
                 maximumRetryCount: 0,
             },
+        });
+
+        this.mailjet = new Mailjet({
+            apiKey: process.env.MJApiKeyPublic,
+            apiSecret: process.env.MJApiKeyPrivate,
         });
     }
 
