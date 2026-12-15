@@ -685,12 +685,19 @@ export class Users {
             .request()) as LibraryResponse<Contact.GetContactResponse>;
 
         await Promise.all(
-            res.body.Data.map((contact) => {
-                this.db.mailjet
-                    .delete("contacts", { version: "v4" })
-                    .id(contact.ID)
-                    .request();
-            }),
+            res.body.Data.map((contact) =>
+                // node-mailjet does not implement deletion correctly.
+                fetch(`https://api.mailjet.com/v4/contacts/${contact.ID}`, {
+                    method: "DELETE",
+                    headers: {
+                        Authorization:
+                            "Basic " +
+                            Buffer.from(
+                                `${process.env.MJApiKeyPublic}:${process.env.MJApiKeyPrivate}`,
+                            ).toString("base64"),
+                    },
+                }),
+            ),
         );
     }
 
