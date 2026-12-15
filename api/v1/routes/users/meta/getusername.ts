@@ -1,6 +1,6 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
-import { userId } from "../../../db/new-types";
+import type { Utils } from "@/index";
+import { userId } from "@/api/v1/db/new-types";
 
 // TODO: kill this when possible. still used in frontend, by panel
 // we should change users/profile to allow taking in an ID

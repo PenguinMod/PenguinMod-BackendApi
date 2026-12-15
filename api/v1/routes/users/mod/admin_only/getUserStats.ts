@@ -1,6 +1,6 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../../index";
-import { requireAuth } from "../../../../../../utils/auth";
+import type { Utils } from "@/index";
+import { requireAuth } from "@/utils/auth";
 
 const cached: { item: null | object; time: number } = {
     item: null,

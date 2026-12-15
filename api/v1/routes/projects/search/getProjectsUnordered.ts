@@ -1,8 +1,8 @@
 import { Application } from "express";
 import { ObjectId } from "mongodb";
-import { Utils } from "../../../../../index";
+import { Utils } from "@/index";
 import rateLimit from "express-rate-limit";
-import { maybeAuth } from "../../../../../utils/auth";
+import { maybeAuth } from "@/utils/auth";
 
 export default function (app: Application, utils: Utils): void {
     app.get(

@@ -1,9 +1,9 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
-import { maybeAuth } from "../../../../../utils/auth";
-import { handle_page } from "../../../../../utils/misc";
-import { ExtProjectData } from "../../../db/types";
-import { makeUsername } from "../../../db/new-types";
+import type { Utils } from "@/index";
+import { maybeAuth } from "@/utils/auth";
+import { handle_page } from "@/utils/misc";
+import { ExtProjectData } from "@/api/v1/db/types";
+import { makeUsername } from "@/api/v1/db/new-types";
 
 export default function (app: Application, utils: Utils): void {
     app.get(

@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import type { ParsedQs } from "qs";
-import { Authentication, Login } from "../api/v1/db/Authentication";
+import { Authentication, Login } from "@/api/v1/db/Authentication";
 import { corsMW } from "./misc";
 import { z } from "zod";
 

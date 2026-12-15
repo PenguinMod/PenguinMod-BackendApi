@@ -1,7 +1,7 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../index";
+import type { Utils } from "@/index";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
-import { PolicyUpdates, PolicyUpdatesSchema } from "../../db/types";
+import { PolicyUpdates, PolicyUpdatesSchema } from "@/api/v1/db/types";
 
 export const endpoint = {
     method: "get",

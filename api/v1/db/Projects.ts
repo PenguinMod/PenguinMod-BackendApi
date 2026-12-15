@@ -12,7 +12,7 @@ import {
     Sort,
 } from "./types";
 import * as mongodb from "mongodb";
-import { escapeRegex } from "../../../utils/misc";
+import { escapeRegex } from "@/utils/misc";
 import { readFileSync } from "fs";
 import path from "path";
 import sharp from "sharp";

@@ -1,8 +1,8 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../../index";
-import { requireAuth } from "../../../../../../utils/auth";
+import type { Utils } from "@/index";
+import { requireAuth } from "@/utils/auth";
 import * as ipaddr from "ipaddr.js";
-import { pmUserAuthor, sendAdminLog } from "../../../../../../utils/logs";
+import { pmUserAuthor, sendAdminLog } from "@/utils/logs";
 
 export default function (app: Application, utils: Utils): void {
     app.post(

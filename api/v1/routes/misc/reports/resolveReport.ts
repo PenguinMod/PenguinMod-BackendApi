@@ -1,10 +1,10 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
-import { AuthHeaderSchema, requireAuth } from "../../../../../utils/auth";
+import type { Utils } from "@/index";
+import { AuthHeaderSchema, requireAuth } from "@/utils/auth";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
-import { validate } from "../../../../../utils/validate";
-import { ReportIdSchema } from "../../../db/types";
+import { validate } from "@/utils/validate";
+import { ReportIdSchema } from "@/api/v1/db/types";
 
 export const endpoint = {
     method: "post",

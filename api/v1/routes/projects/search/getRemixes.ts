@@ -1,7 +1,7 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
-import { projectId } from "../../../db/new-types";
-import { handle_page } from "../../../../../utils/misc";
+import type { Utils } from "@/index";
+import { projectId } from "@/api/v1/db/new-types";
+import { handle_page } from "@/utils/misc";
 
 export default function (app: Application, utils: Utils): void {
     app.get("/api/v1/projects/getremixes", async function (req, res) {

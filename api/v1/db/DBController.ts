@@ -4,7 +4,7 @@ import * as mongodb from "mongodb";
 import * as Minio from "minio";
 import { ulid } from "ulid";
 import { createHash } from "node:crypto";
-import { retryIfFailure } from "../../../utils/misc";
+import { retryIfFailure } from "@/utils/misc";
 import {
     BBListFileNames,
     BBUploadURL,

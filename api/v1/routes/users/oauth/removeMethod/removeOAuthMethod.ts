@@ -1,7 +1,7 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../../index";
-import { requireAuth } from "../../../../../../utils/auth";
-import { OAuthMethod } from "../../../../db/types";
+import type { Utils } from "@/index";
+import { requireAuth } from "@/utils/auth";
+import { OAuthMethod } from "@/api/v1/db/types";
 
 export default function (app: Application, utils: Utils): void {
     app.post(

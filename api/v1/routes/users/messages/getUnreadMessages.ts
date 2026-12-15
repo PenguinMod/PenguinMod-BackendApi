@@ -1,7 +1,7 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
-import { requireAuth } from "../../../../../utils/auth";
-import { handle_page } from "../../../../../utils/misc";
+import type { Utils } from "@/index";
+import { requireAuth } from "@/utils/auth";
+import { handle_page } from "@/utils/misc";
 
 // TODO: delete?
 

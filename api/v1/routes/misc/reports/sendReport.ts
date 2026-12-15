@@ -1,22 +1,22 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
-import { AuthHeaderSchema, requireAuth } from "../../../../../utils/auth";
+import type { Utils } from "@/index";
+import { AuthHeaderSchema, requireAuth } from "@/utils/auth";
 import {
     makeUsername,
     projectId,
     ProjectId,
     userId,
     UserId,
-} from "../../../db/new-types";
+} from "@/api/v1/db/new-types";
 import {
     ReportTargetData,
     sendMultiReportLog,
     sendReportLog,
-} from "../../../../../utils/logs";
+} from "@/utils/logs";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
-import { ProjectIdSchema, ReportTypeSchema } from "../../../db/types";
-import { validate } from "../../../../../utils/validate";
+import { ProjectIdSchema, ReportTypeSchema } from "@/api/v1/db/types";
+import { validate } from "@/utils/validate";
 
 const ErrorMessageSchema = z.object({
     error: z.enum(["User not found", "Project not found"]),

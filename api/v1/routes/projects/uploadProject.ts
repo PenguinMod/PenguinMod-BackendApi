@@ -1,16 +1,16 @@
 import { Application } from "express";
-import { requireAuth } from "../../../../utils/auth";
-import { Utils } from "../../../../index";
-import { file_size_limit, unlinkMulter } from "../../../../utils/misc";
+import { requireAuth } from "@/utils/auth";
+import { Utils } from "@/index";
+import { file_size_limit, unlinkMulter } from "@/utils/misc";
 import { protobufToJson } from "pmp-protobuf";
-import { projectId } from "../../db/new-types";
-import { sendCreationLog, watchlist } from "../../../../utils/logs";
+import { projectId } from "@/api/v1/db/new-types";
+import { sendCreationLog, watchlist } from "@/utils/logs";
 import { readFileSync } from "fs";
 import sharp from "sharp";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 import z from "zod";
-import { validate } from "../../../../utils/validate";
-import { ProjectIdSchema } from "../../db/types";
+import { validate } from "@/utils/validate";
+import { ProjectIdSchema } from "@/api/v1/db/types";
 
 const ErrorSchema = z.union([
     z.object({

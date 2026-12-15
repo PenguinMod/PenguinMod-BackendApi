@@ -1,6 +1,6 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../../index";
-import { sendCreationLog } from "../../../../../../utils/logs";
+import type { Utils } from "@/index";
+import { sendCreationLog } from "@/utils/logs";
 
 export default function (app: Application, utils: Utils): void {
     app.get("/api/v1/users/scratchoauthcreate", async function (req, res) {

@@ -1,6 +1,6 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../index";
-import { makeUsername, userId } from "../../db/new-types";
+import type { Utils } from "@/index";
+import { makeUsername, userId } from "@/api/v1/db/new-types";
 
 export default function (app: Application, utils: Utils): void {
     app.get("/api/v1/users/getpfp", async function (req, res) {

@@ -1,6 +1,6 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
-import { handle_page } from "../../../../../utils/misc";
+import type { Utils } from "@/index";
+import { handle_page } from "@/utils/misc";
 
 export default function (app: Application, utils: Utils): void {
     app.get("/api/v1/projects/searchusers", async function (req, res) {

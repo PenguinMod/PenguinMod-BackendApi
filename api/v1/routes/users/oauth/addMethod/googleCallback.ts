@@ -1,7 +1,7 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../../index";
+import type { Utils } from "@/index";
 import { OAuth2Client } from "google-auth-library";
-import { userId } from "../../../../db/new-types";
+import { userId } from "@/api/v1/db/new-types";
 
 export default function (app: Application, utils: Utils): void {
     app.get(

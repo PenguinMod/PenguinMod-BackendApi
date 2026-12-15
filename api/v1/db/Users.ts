@@ -1,5 +1,5 @@
 import { Contact, LibraryResponse } from "node-mailjet";
-import { escapeRegex } from "../../../utils/misc";
+import { escapeRegex } from "@/utils/misc";
 import { DBController } from "./DBController";
 import Manager from "./Manager";
 import { makeUsername, ProjectId, UserId, Username } from "./new-types";

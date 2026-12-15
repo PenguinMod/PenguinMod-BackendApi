@@ -2,7 +2,7 @@ import {
     OpenAPIRegistry,
     OpenApiGeneratorV32,
 } from "@asteasolutions/zod-to-openapi";
-import { routes } from "../api/v1/routes/routes";
+import { routes } from "@/api/v1/routes/routes";
 
 const registry = new OpenAPIRegistry();
 

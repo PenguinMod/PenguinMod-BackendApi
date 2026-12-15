@@ -1,6 +1,6 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../index";
-import { makeUsername } from "../../db/new-types";
+import type { Utils } from "@/index";
+import { makeUsername } from "@/api/v1/db/new-types";
 
 // TODO: kill. this is used to frontend unfortunately. but its STUPID and BAD
 

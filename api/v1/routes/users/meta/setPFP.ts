@@ -1,8 +1,8 @@
 import { Application } from "express";
-import { requireAuth } from "../../../../../utils/auth";
+import { requireAuth } from "@/utils/auth";
 import Magic from "mmmagic";
-import { Utils } from "../../../../../index";
-import { unlinkMulter } from "../../../../../utils/misc";
+import { Utils } from "@/index";
+import { unlinkMulter } from "@/utils/misc";
 import { readFileSync } from "fs";
 import sharp from "sharp";
 

@@ -1,8 +1,8 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
-import { corsMW } from "../../../../../utils/misc";
+import type { Utils } from "@/index";
+import { corsMW } from "@/utils/misc";
 import rateLimit from "express-rate-limit";
-import { makeUsername } from "../../../db/new-types";
+import { makeUsername } from "@/api/v1/db/new-types";
 
 export default function (app: Application, utils: Utils): void {
     app.post(

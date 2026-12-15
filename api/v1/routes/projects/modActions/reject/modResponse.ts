@@ -1,9 +1,9 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../../index";
-import { requireAuth } from "../../../../../../utils/auth";
-import { messageId } from "../../../../db/new-types";
-import { assertNonNull } from "../../../../../../utils/misc";
-import { modResponse } from "../../../../../../utils/logs";
+import type { Utils } from "@/index";
+import { requireAuth } from "@/utils/auth";
+import { messageId } from "@/api/v1/db/new-types";
+import { assertNonNull } from "@/utils/misc";
+import { modResponse } from "@/utils/logs";
 
 export default function (app: Application, utils: Utils): void {
     app.post(

@@ -1,5 +1,5 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
+import type { Utils } from "@/index";
 
 export default function (app: Application, utils: Utils): void {
     app.get("/api/v1/users/gettokenfromonetimecode", async function (req, res) {

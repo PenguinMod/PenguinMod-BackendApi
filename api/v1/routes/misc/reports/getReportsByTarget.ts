@@ -1,12 +1,12 @@
 import { Application } from "express";
-import { AuthHeaderSchema, requireAuth } from "../../../../../utils/auth";
-import { Utils } from "../../../../../index";
-import { ProjectId, UserId } from "../../../db/new-types";
+import { AuthHeaderSchema, requireAuth } from "@/utils/auth";
+import { Utils } from "@/index";
+import { ProjectId, UserId } from "@/api/v1/db/new-types";
 import { ReportResponse, ReportResponseSchema } from "./getReports";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
-import { ProjectIdSchema, UserIdSchema } from "../../../db/types";
-import { validate } from "../../../../../utils/validate";
+import { ProjectIdSchema, UserIdSchema } from "@/api/v1/db/types";
+import { validate } from "@/utils/validate";
 
 export const endpoint = {
     method: "get",

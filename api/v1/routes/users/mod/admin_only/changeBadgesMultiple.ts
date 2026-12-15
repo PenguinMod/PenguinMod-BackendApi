@@ -1,7 +1,7 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../../index";
-import { requireAuth } from "../../../../../../utils/auth";
-import { sendAdminUserLog } from "../../../../../../utils/logs";
+import type { Utils } from "@/index";
+import { requireAuth } from "@/utils/auth";
+import { sendAdminUserLog } from "@/utils/logs";
 
 export default function (app: Application, utils: Utils): void {
     app.post(

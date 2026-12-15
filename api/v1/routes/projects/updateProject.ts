@@ -1,12 +1,12 @@
 import { Application } from "express";
-import { requireAuth } from "../../../../utils/auth";
-import { Utils } from "../../../../index";
-import { file_size_limit, unlinkMulter } from "../../../../utils/misc";
-import { projectId } from "../../db/new-types";
+import { requireAuth } from "@/utils/auth";
+import { Utils } from "@/index";
+import { file_size_limit, unlinkMulter } from "@/utils/misc";
+import { projectId } from "@/api/v1/db/new-types";
 import { readFileSync } from "fs";
 import { protobufToJson } from "pmp-protobuf";
 import sharp from "sharp";
-import { sendCreationLog, watchlist } from "../../../../utils/logs";
+import { sendCreationLog, watchlist } from "@/utils/logs";
 
 export default function (app: Application, utils: Utils): void {
     app.post(

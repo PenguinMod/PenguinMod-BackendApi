@@ -1,15 +1,11 @@
 import { Application } from "express";
-import countryLookup from "../../../../../static/country-lookup.json";
-import { Utils } from "../../../../../index";
-import {
-    corsMW,
-    retryIfFailure,
-    validateEmail,
-} from "../../../../../utils/misc";
+import countryLookup from "@/static/country-lookup.json";
+import { Utils } from "@/index";
+import { corsMW, retryIfFailure, validateEmail } from "@/utils/misc";
 import rateLimit from "express-rate-limit";
-import { sendAdminLog, sendCreationLog } from "../../../../../utils/logs";
-import { parseBirthday } from "../../../../../utils/auth";
-import { makeUsername } from "../../../db/new-types";
+import { sendAdminLog, sendCreationLog } from "@/utils/logs";
+import { parseBirthday } from "@/utils/auth";
+import { makeUsername } from "@/api/v1/db/new-types";
 
 const global_creation_counter = {
     count: 0,

@@ -1,7 +1,7 @@
-import { parseBirthday, requireAuth } from "../../../../../utils/auth";
-import countryLookup from "../../../../../static/country-lookup.json";
+import { parseBirthday, requireAuth } from "@/utils/auth";
+import countryLookup from "@/static/country-lookup.json";
 import { Application } from "express";
-import { Utils } from "../../../../../index";
+import { Utils } from "@/index";
 
 export default function (app: Application, utils: Utils): void {
     app.post(

@@ -1,8 +1,8 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
-import { maybeAuth } from "../../../../../utils/auth";
-import { ExtProjectData } from "../../../db/types";
-import { UserId } from "../../../db/new-types";
+import type { Utils } from "@/index";
+import { maybeAuth } from "@/utils/auth";
+import { ExtProjectData } from "@/api/v1/db/types";
+import { UserId } from "@/api/v1/db/new-types";
 
 type Response = {
     featured: ExtProjectData[];

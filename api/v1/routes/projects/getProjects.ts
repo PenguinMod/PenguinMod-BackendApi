@@ -1,9 +1,9 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../index";
-import { maybeAuth } from "../../../../utils/auth";
+import type { Utils } from "@/index";
+import { maybeAuth } from "@/utils/auth";
 import { z } from "zod";
-import { validate } from "../../../../utils/validate";
-import { ExtProjectDataSchema } from "../../db/types";
+import { validate } from "@/utils/validate";
+import { ExtProjectDataSchema } from "@/api/v1/db/types";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 
 const querySchema = z.object({

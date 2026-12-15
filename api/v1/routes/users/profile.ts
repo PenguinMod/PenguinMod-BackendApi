@@ -1,7 +1,12 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../index";
-import { maybeAuth } from "../../../../utils/auth";
-import { makeUsername, ProjectId, projectId, UserId } from "../../db/new-types";
+import type { Utils } from "@/index";
+import { maybeAuth } from "@/utils/auth";
+import {
+    makeUsername,
+    ProjectId,
+    projectId,
+    UserId,
+} from "@/api/v1/db/new-types";
 
 type UserData = {
     success: boolean;

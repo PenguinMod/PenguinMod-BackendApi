@@ -1,7 +1,7 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../index";
-import { AuthHeaderSchema, requireAuth } from "../../../../utils/auth";
-import { ProfanityList, ProfanityListSchema } from "../../db/types";
+import type { Utils } from "@/index";
+import { AuthHeaderSchema, requireAuth } from "@/utils/auth";
+import { ProfanityList, ProfanityListSchema } from "@/api/v1/db/types";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 
 export const endpoint = {

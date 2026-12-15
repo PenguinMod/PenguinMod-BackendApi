@@ -1,7 +1,7 @@
 import { Application } from "express";
-import type { Utils } from "../../../../index";
+import type { Utils } from "@/index";
 import { z } from "zod";
-import metadata from "../../../../static/metadata.json";
+import metadata from "@/static/metadata.json";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 metadata.version.git = process.env.GIT_COMMIT ?? "Unknown";
 

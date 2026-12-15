@@ -1,7 +1,7 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../../index";
+import type { Utils } from "@/index";
 import { OAuth2Client } from "google-auth-library";
-import { OAuthMethod } from "../../../../db/types";
+import { OAuthMethod } from "@/api/v1/db/types";
 
 export default function (app: Application, utils: Utils): void {
     app.get("/api/v1/users/addpasswordtooauth", async function (req, res) {

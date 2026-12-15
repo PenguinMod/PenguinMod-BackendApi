@@ -1,5 +1,5 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../index";
+import type { Utils } from "@/index";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
 

@@ -1,6 +1,6 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../../index";
-import { OAuthMethod } from "../../../../db/types";
+import type { Utils } from "@/index";
+import { OAuthMethod } from "@/api/v1/db/types";
 import { OAuth2Client } from "google-auth-library";
 
 export default function (app: Application, utils: Utils): void {

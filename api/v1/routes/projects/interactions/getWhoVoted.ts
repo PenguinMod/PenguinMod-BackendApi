@@ -1,8 +1,8 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
-import { requireAuth } from "../../../../../utils/auth";
-import { handle_page } from "../../../../../utils/misc";
-import { projectId } from "../../../db/new-types";
+import type { Utils } from "@/index";
+import { requireAuth } from "@/utils/auth";
+import { handle_page } from "@/utils/misc";
+import { projectId } from "@/api/v1/db/new-types";
 
 export default function (app: Application, utils: Utils): void {
     app.get(

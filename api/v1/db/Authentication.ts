@@ -7,7 +7,7 @@ import { DBController } from "./DBController";
 import Manager from "./Manager";
 import { OAuthID, OAuthMethod, UserData } from "./types";
 import { makeUsername, projectId, UserId, userId, Username } from "./new-types";
-import { err, ok, Result } from "../../../utils/Result";
+import { err, ok, Result } from "@/utils/Result";
 const basePFP = readFileSync(
     path.join(__dirname, "../../../static/penguin.png"),
 );

@@ -1,6 +1,6 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../../index";
-import { requireAuth } from "../../../../../../utils/auth";
+import type { Utils } from "@/index";
+import { requireAuth } from "@/utils/auth";
 
 export default function (app: Application, utils: Utils): void {
     /*

@@ -1,12 +1,12 @@
-import { requireAuth } from "../../../../../../utils/auth";
+import { requireAuth } from "@/utils/auth";
 import sharp from "sharp";
 import Magic from "mmmagic";
 import { readFileSync } from "fs";
 import { Application } from "express";
-import { Utils } from "../../../../../../index";
-import { unlinkMulter } from "../../../../../../utils/misc";
-import { pmUserAuthor, sendAdminLog } from "../../../../../../utils/logs";
-import { makeUsername } from "../../../../db/new-types";
+import { Utils } from "@/index";
+import { unlinkMulter } from "@/utils/misc";
+import { pmUserAuthor, sendAdminLog } from "@/utils/logs";
+import { makeUsername } from "@/api/v1/db/new-types";
 const magic = new Magic.Magic(Magic.MAGIC_MIME_TYPE);
 
 export default function (app: Application, utils: Utils): void {

@@ -2,8 +2,8 @@ import { freemem, totalmem } from "os";
 import { DBController } from "./DBController";
 import Manager from "./Manager";
 import * as mongodb from "mongodb";
-import { findMatches, genHighlightedText } from "../../../utils/misc";
-import { sendHeatLog } from "../../../utils/logs";
+import { findMatches, genHighlightedText } from "@/utils/misc";
+import { sendHeatLog } from "@/utils/logs";
 import { PolicyUpdates, PolicyUpdatesSchema, ProfanityList } from "./types";
 
 export class Misc {

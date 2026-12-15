@@ -1,6 +1,6 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
-import { makeUsername } from "../../../db/new-types";
+import type { Utils } from "@/index";
+import { makeUsername } from "@/api/v1/db/new-types";
 
 export default function (app: Application, utils: Utils): void {
     app.get("/api/v1/users/getprojectcountofuser", async function (req, res) {

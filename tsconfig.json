@@ -9,6 +9,9 @@
         "allowJs": true,
         "checkJs": false,
         "resolveJsonModule": true,
+        "paths": {
+            "@/*": ["./*"],
+        },
     },
     "include": ["**/*.ts", "**/*.js", "**/*.d.ts"],
     "exclude": ["node_modules", "dist"],

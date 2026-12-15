@@ -1,6 +1,6 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
-import { AuthHeaderSchema, requireAuth } from "../../../../../utils/auth";
+import type { Utils } from "@/index";
+import { AuthHeaderSchema, requireAuth } from "@/utils/auth";
 import {
     ExtReport,
     ProjectIdSchema,
@@ -8,10 +8,10 @@ import {
     ReportTypeSchema,
     UserIdSchema,
     UsernameSchema,
-} from "../../../db/types";
-import { ProjectId, UserId } from "../../../db/new-types";
+} from "@/api/v1/db/types";
+import { ProjectId, UserId } from "@/api/v1/db/new-types";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
-import { validate } from "../../../../../utils/validate";
+import { validate } from "@/utils/validate";
 import { z } from "zod";
 
 export const ReportResponseSchema = z

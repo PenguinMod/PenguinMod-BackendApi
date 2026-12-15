@@ -1,8 +1,8 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
-import { maybeAuth } from "../../../../../utils/auth";
-import { makeUsername, projectId } from "../../../db/new-types";
-import { SearchInclude, Sort } from "../../../db/types";
+import type { Utils } from "@/index";
+import { maybeAuth } from "@/utils/auth";
+import { makeUsername, projectId } from "@/api/v1/db/new-types";
+import { SearchInclude, Sort } from "@/api/v1/db/types";
 
 export default function (app: Application, utils: Utils): void {
     app.get(

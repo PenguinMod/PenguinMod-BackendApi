@@ -1,6 +1,6 @@
 import "dotenv/config";
-import { BaseMessage } from "../api/v1/db/types";
-import { MessageId, ProjectId, UserId } from "../api/v1/db/new-types";
+import { BaseMessage } from "@/api/v1/db/types";
+import { MessageId, ProjectId, UserId } from "@/api/v1/db/new-types";
 
 type WebhookField = { name: string; value: string; inline?: boolean };
 type WebhookAuthor = { name: string; icon_url?: string; url?: string };

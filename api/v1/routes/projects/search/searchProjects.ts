@@ -1,9 +1,9 @@
 import type { Application } from "express";
-import type { Utils } from "../../../../../index";
+import type { Utils } from "@/index";
 import rateLimit from "express-rate-limit";
-import { maybeAuth } from "../../../../../utils/auth";
-import { handle_page } from "../../../../../utils/misc";
-import { OldSearchType } from "../../../db/types";
+import { maybeAuth } from "@/utils/auth";
+import { handle_page } from "@/utils/misc";
+import { OldSearchType } from "@/api/v1/db/types";
 
 export default function (app: Application, utils: Utils): void {
     app.get(
