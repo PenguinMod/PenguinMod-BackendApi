@@ -649,6 +649,7 @@ export class Users {
         });
 
         try {
+            console.log("sending");
             await this.db.mailjet.post("send", { version: "v3.1" }).request({
                 Messages: [
                     {
@@ -670,6 +671,7 @@ export class Users {
                 ],
             });
 
+            console.log("getting contact");
             const contactResponse = (await this.db.mailjet
                 .get("contact", { version: "v3" })
                 .id(email)
@@ -678,6 +680,7 @@ export class Users {
             const contactId = contactResponse.body.Data?.[0]?.ID;
 
             if (contactId) {
+                console.log("deleting contact");
                 await this.db.mailjet
                     .delete("contacts", { version: "v4" })
                     .id(contactId)
