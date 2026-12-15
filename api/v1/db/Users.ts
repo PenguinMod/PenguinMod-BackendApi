@@ -684,7 +684,16 @@ export class Users {
                     .request();
             }
         } catch (e) {
-            console.error(`mail error: ${e}`);
+            if (e instanceof Error) {
+                console.error("Mailjet error:", {
+                    message: e.message,
+                    stack: e.stack,
+                });
+                console.error("Full error errorified just in case:", e);
+            } else {
+                console.error("Unknown Mailjet error:", e);
+            }
+
             return "MailjetError";
         }
 
