@@ -114,7 +114,7 @@ export default function (app: Application, utils: Utils): void {
 
             res.status(200);
             res.header("Content-Type", "application/json");
-            res.header("Cache-Control", "public, max-age=90");
+            res.header("Cache-Control", "private, no-cache");
             res.send(user);
         },
     );

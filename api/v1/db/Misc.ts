@@ -4,7 +4,12 @@ import Manager from "./Manager";
 import * as mongodb from "mongodb";
 import { findMatches, genHighlightedText } from "@/utils/misc";
 import { sendHeatLog } from "@/utils/logs";
-import { PolicyUpdates, PolicyUpdatesSchema, ProfanityList } from "./types";
+import {
+    IllegalListType,
+    PolicyUpdates,
+    PolicyUpdatesSchema,
+    ProfanityList,
+} from "./types";
 
 export class Misc {
     db: DBController;
@@ -260,7 +265,10 @@ export class Misc {
         };
     }
 
-    async setIllegalWords(type: string, words: string[]): Promise<void> {
+    async setIllegalWords(
+        type: IllegalListType,
+        words: string[],
+    ): Promise<void> {
         await this.db.illegalList.updateOne(
             { id: type },
             { $set: { items: words } },

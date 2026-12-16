@@ -1,6 +1,6 @@
 import type { Application } from "express";
 import type { Utils } from "@/index";
-import { maybeAuth } from "@/utils/auth";
+import { maybeAuth, MaybeAuthHeaderSchema } from "@/utils/auth";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
 
@@ -9,7 +9,7 @@ export const endpoint = {
     path: "/api/v1/misc/getStats",
     summary: "Get stats",
     tags: ["Meta"],
-    request: {},
+    request: { headers: MaybeAuthHeaderSchema },
     responses: {
         200: {
             content: {
@@ -26,7 +26,7 @@ export default function (app: Application, utils: Utils): void {
     app.get(
         endpoint.path,
         maybeAuth(utils.manager.auth),
-        async function (req, res) {
+        async function (_, res) {
             const stats: Record<string, unknown> =
                 await utils.manager.misc.getStats();
 

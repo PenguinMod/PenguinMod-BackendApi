@@ -1,21 +1,54 @@
 import type { Application } from "express";
 import type { Utils } from "@/index";
-import { requireAuth } from "@/utils/auth";
+import { AuthHeaderSchema, requireAuth } from "@/utils/auth";
 import { pmUserAuthor, sendAdminLog } from "@/utils/logs";
+import { RouteConfig } from "@asteasolutions/zod-to-openapi";
+import { z } from "zod";
+import { validate } from "@/utils/validate";
+
+export const endpoint = {
+    method: "post",
+    path: "/api/v1/misc/setLastPolicyUpdate",
+    summary: "Set last policy updates to now",
+    description:
+        "Set the last update time to now for privacy policy, tos, or guidelines.",
+    tags: ["Misc"],
+    request: {
+        headers: AuthHeaderSchema,
+        body: {
+            content: {
+                "application/json": {
+                    schema: z.object({
+                        types: z.array(
+                            z.enum(["privacyPolicy", "tos", "guidelines"]),
+                        ),
+                    }),
+                },
+            },
+        },
+    },
+    responses: {
+        200: {
+            content: {
+                "application/json": {
+                    schema: z.object({
+                        success: z.literal(true),
+                    }),
+                },
+            },
+        },
+    },
+    security: [{ login: ["token"], clearance: ["admin"] }],
+} satisfies RouteConfig;
 
 export default function (app: Application, utils: Utils): void {
     app.post(
-        "/api/v1/misc/setLastPolicyUpdate",
+        endpoint.path,
+        validate(endpoint.request),
         ...requireAuth(utils.manager.auth, { require_admin: true }),
-        async function (req, res) {
-            const packet = req.body;
-
+        async function (_, res) {
             const username = res.locals.login.username;
-            const types = packet.types;
-
-            if (!Array.isArray(types)) {
-                return res.status(400).json({ error: "ExpectedArray" });
-            }
+            const types = res.locals.valid.body.types;
 
             for (const type of types) {
                 switch (type) {
@@ -28,9 +61,6 @@ export default function (app: Application, utils: Utils): void {
                     case "guidelines":
                         await utils.manager.misc.setLastGuidelinesUpdate();
                         break;
-                    default:
-                        res.status(400).json({ error: "Invalid type" });
-                        return;
                 }
             }
 

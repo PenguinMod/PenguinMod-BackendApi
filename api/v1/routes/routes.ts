@@ -3,294 +3,289 @@ import type { Express } from "express";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 import type { Utils } from "@/index.ts";
 import * as r0 from "./meta/api"; // meta/api
-import * as r1 from "./meta/home"; // meta/home
-import * as r2 from "./meta/pingpong"; // meta/pingpong
-import * as r3 from "./misc/getLastPolicyUpdate"; // misc/getLastPolicyUpdate
-import * as r4 from "./misc/getProfanityList"; // misc/getProfanityList
-import * as r5 from "./misc/getStats"; // misc/getStats
-import * as r6 from "./misc/markGuidelinesAsRead"; // misc/markGuidelinesAsRead
-import * as r7 from "./misc/markPrivacyPolicyAsRead"; // misc/markPrivacyPolicyAsRead
-import * as r8 from "./misc/markTOSAsRead"; // misc/markTOSAsRead
-import * as r9 from "./misc/reports/getReports"; // misc/reports/getReports
-import * as r10 from "./misc/reports/getReportsByTarget"; // misc/reports/getReportsByTarget
-import * as r11 from "./misc/reports/resolveReport"; // misc/reports/resolveReport
-import * as r12 from "./misc/reports/sendReport"; // misc/reports/sendReport
-import * as r13 from "./misc/setLastPolicyUpdate"; // misc/setLastPolicyUpdate
-import * as r14 from "./misc/setProfanityList"; // misc/setProfanityList
-import * as r15 from "./projects/canUploadProjects"; // projects/canUploadProjects
-import * as r16 from "./projects/canViewProjects"; // projects/canViewProjects
-import * as r17 from "./projects/getProject"; // projects/getProject
-import * as r18 from "./projects/getProjects"; // projects/getProjects
-import * as r19 from "./projects/interactions/getUserStateWrapper"; // projects/interactions/getUserStateWrapper
-import * as r20 from "./projects/interactions/getWhoLoved"; // projects/interactions/getWhoLoved
-import * as r21 from "./projects/interactions/getWhoVoted"; // projects/interactions/getWhoVoted
-import * as r22 from "./projects/interactions/hasLovedAdmin"; // projects/interactions/hasLovedAdmin
-import * as r23 from "./projects/interactions/hasVotedAdmin"; // projects/interactions/hasVotedAdmin
-import * as r24 from "./projects/interactions/loveToggle"; // projects/interactions/loveToggle
-import * as r25 from "./projects/interactions/voteToggle"; // projects/interactions/voteToggle
-import * as r26 from "./projects/modActions/canBeFeatured"; // projects/modActions/canBeFeatured
-import * as r27 from "./projects/modActions/deleteThumb"; // projects/modActions/deleteThumb
-import * as r28 from "./projects/modActions/fixStats"; // projects/modActions/fixStats
-import * as r29 from "./projects/modActions/manualFeature"; // projects/modActions/manualFeature
-import * as r30 from "./projects/modActions/reject/deleteModMessage"; // projects/modActions/reject/deleteModMessage
-import * as r31 from "./projects/modActions/reject/deleteProject"; // projects/modActions/reject/deleteProject
-import * as r32 from "./projects/modActions/reject/dispute"; // projects/modActions/reject/dispute
-import * as r33 from "./projects/modActions/reject/downloadHardRejected"; // projects/modActions/reject/downloadHardRejected
-import * as r34 from "./projects/modActions/reject/hardRejectProject"; // projects/modActions/reject/hardRejectProject
-import * as r35 from "./projects/modActions/reject/modMessage"; // projects/modActions/reject/modMessage
-import * as r36 from "./projects/modActions/reject/modResponse"; // projects/modActions/reject/modResponse
-import * as r37 from "./projects/modActions/reject/restore"; // projects/modActions/reject/restore
-import * as r38 from "./projects/modActions/reject/softReject"; // projects/modActions/reject/softReject
-import * as r39 from "./projects/modActions/toggleAccountCreation"; // projects/modActions/toggleAccountCreation
-import * as r40 from "./projects/modActions/toggleUploading"; // projects/modActions/toggleUploading
-import * as r41 from "./projects/modActions/toggleViewing"; // projects/modActions/toggleViewing
-import * as r42 from "./projects/projectRedirect"; // projects/projectRedirect
-import * as r43 from "./projects/projectWrapper"; // projects/projectWrapper
-import * as r44 from "./projects/search/frontPage"; // projects/search/frontPage
-import * as r45 from "./projects/search/getMyProjects"; // projects/search/getMyProjects
-import * as r46 from "./projects/search/getProjectsByAuthor"; // projects/search/getProjectsByAuthor
-import * as r47 from "./projects/search/getProjectsUnordered"; // projects/search/getProjectsUnordered
-import * as r48 from "./projects/search/getRandom"; // projects/search/getRandom
-import * as r49 from "./projects/search/getRemixes"; // projects/search/getRemixes
-import * as r50 from "./projects/search/searchNew"; // projects/search/searchNew
-import * as r51 from "./projects/search/searchProjects"; // projects/search/searchProjects
-import * as r52 from "./projects/search/searchUsers"; // projects/search/searchUsers
-import * as r53 from "./projects/updateProject"; // projects/updateProject
-import * as r54 from "./projects/uploadProject"; // projects/uploadProject
-import * as r55 from "./users/blockUser"; // users/blockUser
-import * as r56 from "./users/extraInfoStatus"; // users/extraInfoStatus
-import * as r57 from "./users/getMyFeed"; // users/getMyFeed
-import * as r58 from "./users/getPFP"; // users/getPFP
-import * as r59 from "./users/hasBlocked"; // users/hasBlocked
-import * as r60 from "./users/login/changePassword"; // users/login/changePassword
-import * as r61 from "./users/login/createAccount"; // users/login/createAccount
-import * as r62 from "./users/login/filloutSafetyDetails"; // users/login/filloutSafetyDetails
-import * as r63 from "./users/login/logout"; // users/login/logout
-import * as r64 from "./users/login/passwordLogin"; // users/login/passwordLogin
-import * as r65 from "./users/login/resetpassword/reset"; // users/login/resetpassword/reset
-import * as r66 from "./users/login/resetpassword/sendEmail"; // users/login/resetpassword/sendEmail
-import * as r67 from "./users/login/resetpassword/sendVerificationEmail"; // users/login/resetpassword/sendVerificationEmail
-import * as r68 from "./users/login/resetpassword/verifyEmail"; // users/login/resetpassword/verifyEmail
-import * as r69 from "./users/messages/getMessageCount"; // users/messages/getMessageCount
-import * as r70 from "./users/messages/getMessages"; // users/messages/getMessages
-import * as r71 from "./users/messages/getUnreadMessageCount"; // users/messages/getUnreadMessageCount
-import * as r72 from "./users/messages/getUnreadMessages"; // users/messages/getUnreadMessages
-import * as r73 from "./users/messages/markAllMessagesAsRead"; // users/messages/markAllMessagesAsRead
-import * as r74 from "./users/messages/markMessageAsRead"; // users/messages/markMessageAsRead
-import * as r75 from "./users/meta/changeUsername"; // users/meta/changeUsername
-import * as r76 from "./users/meta/customization/getCustomization"; // users/meta/customization/getCustomization
-import * as r77 from "./users/meta/customization/setCustomization"; // users/meta/customization/setCustomization
-import * as r78 from "./users/meta/customization/setCustomizationDisabled"; // users/meta/customization/setCustomizationDisabled
-import * as r79 from "./users/meta/following/follow"; // users/meta/following/follow
-import * as r80 from "./users/meta/following/getFollowers"; // users/meta/following/getFollowers
-import * as r81 from "./users/meta/following/isFollowing"; // users/meta/following/isFollowing
-import * as r82 from "./users/meta/getProjectCountOfUser"; // users/meta/getProjectCountOfUser
-import * as r83 from "./users/meta/getusername"; // users/meta/getusername
-import * as r84 from "./users/meta/privateProfile"; // users/meta/privateProfile
-import * as r85 from "./users/meta/setBio"; // users/meta/setBio
-import * as r86 from "./users/meta/setMyFeaturedProject"; // users/meta/setMyFeaturedProject
-import * as r87 from "./users/meta/setPFP"; // users/meta/setPFP
-import * as r88 from "./users/mod/admin_only/assignPosition"; // users/mod/admin_only/assignPosition
-import * as r89 from "./users/mod/admin_only/banIP"; // users/mod/admin_only/banIP
-import * as r90 from "./users/mod/admin_only/banUserIP"; // users/mod/admin_only/banUserIP
-import * as r91 from "./users/mod/admin_only/changeBadgesMultiple"; // users/mod/admin_only/changeBadgesMultiple
-import * as r92 from "./users/mod/admin_only/changeProjectID"; // users/mod/admin_only/changeProjectID
-import * as r93 from "./users/mod/admin_only/deleteAccount"; // users/mod/admin_only/deleteAccount
-import * as r94 from "./users/mod/admin_only/getAllAccountsWithIP"; // users/mod/admin_only/getAllAccountsWithIP
-import * as r95 from "./users/mod/admin_only/getAllIPs"; // users/mod/admin_only/getAllIPs
-import * as r96 from "./users/mod/admin_only/getEmail"; // users/mod/admin_only/getEmail
-import * as r97 from "./users/mod/admin_only/getUserData"; // users/mod/admin_only/getUserData
-import * as r98 from "./users/mod/admin_only/getUserStats"; // users/mod/admin_only/getUserStats
-import * as r99 from "./users/mod/admin_only/getperformancemongostuff"; // users/mod/admin_only/getperformancemongostuff
-import * as r100 from "./users/mod/admin_only/massBan"; // users/mod/admin_only/massBan
-import * as r101 from "./users/mod/admin_only/setBadges"; // users/mod/admin_only/setBadges
-import * as r102 from "./users/mod/admin_only/setEmailVerified"; // users/mod/admin_only/setEmailVerified
-import * as r103 from "./users/mod/admin_only/setPFP"; // users/mod/admin_only/setPFP
-import * as r104 from "./users/mod/admin_only/verifyFollowers"; // users/mod/admin_only/verifyFollowers
-import * as r105 from "./users/mod/ban"; // users/mod/ban
-import * as r106 from "./users/mod/getAlts"; // users/mod/getAlts
-import * as r107 from "./users/mod/getDisputes"; // users/mod/getDisputes
-import * as r108 from "./users/mod/getMessageThread"; // users/mod/getMessageThread
-import * as r109 from "./users/mod/getadmins"; // users/mod/getadmins
-import * as r110 from "./users/mod/getmods"; // users/mod/getmods
-import * as r111 from "./users/mod/putOnWatchlist"; // users/mod/putOnWatchlist
-import * as r112 from "./users/mod/setBioAdmin"; // users/mod/setBioAdmin
-import * as r113 from "./users/mod/setFeaturedProjectAdmin"; // users/mod/setFeaturedProjectAdmin
-import * as r114 from "./users/mod/setUsername"; // users/mod/setUsername
-import * as r115 from "./users/oauth/addMethod/addOAuthMethod"; // users/oauth/addMethod/addOAuthMethod
-import * as r116 from "./users/oauth/addMethod/githubCallback"; // users/oauth/addMethod/githubCallback
-import * as r117 from "./users/oauth/addMethod/googleCallback"; // users/oauth/addMethod/googleCallback
-import * as r118 from "./users/oauth/addMethod/scratchCallback"; // users/oauth/addMethod/scratchCallback
-import * as r119 from "./users/oauth/addPassword/addPassword"; // users/oauth/addPassword/addPassword
-import * as r120 from "./users/oauth/addPassword/githubCallbackFinal"; // users/oauth/addPassword/githubCallbackFinal
-import * as r121 from "./users/oauth/addPassword/githubCallbackIntermediate"; // users/oauth/addPassword/githubCallbackIntermediate
-import * as r122 from "./users/oauth/addPassword/googleCallbackFinal"; // users/oauth/addPassword/googleCallbackFinal
-import * as r123 from "./users/oauth/addPassword/googleCallbackIntermediate"; // users/oauth/addPassword/googleCallbackIntermediate
-import * as r124 from "./users/oauth/addPassword/scratchCallbackFinal"; // users/oauth/addPassword/scratchCallbackFinal
-import * as r125 from "./users/oauth/addPassword/scratchCallbackIntermediate"; // users/oauth/addPassword/scratchCallbackIntermediate
-import * as r126 from "./users/oauth/createAccount/createOAuthAccount"; // users/oauth/createAccount/createOAuthAccount
-import * as r127 from "./users/oauth/createAccount/githubCallback"; // users/oauth/createAccount/githubCallback
-import * as r128 from "./users/oauth/createAccount/googleCallback"; // users/oauth/createAccount/googleCallback
-import * as r129 from "./users/oauth/createAccount/scratchCallback"; // users/oauth/createAccount/scratchCallback
-import * as r130 from "./users/oauth/getottcode"; // users/oauth/getottcode
-import * as r131 from "./users/oauth/gettokenfromonetimecode"; // users/oauth/gettokenfromonetimecode
-import * as r132 from "./users/oauth/login/githubCallback"; // users/oauth/login/githubCallback
-import * as r133 from "./users/oauth/login/googleCallback"; // users/oauth/login/googleCallback
-import * as r134 from "./users/oauth/login/loginOAuthAccount"; // users/oauth/login/loginOAuthAccount
-import * as r135 from "./users/oauth/login/scratchCallback"; // users/oauth/login/scratchCallback
-import * as r136 from "./users/oauth/removeMethod/removeOAuthMethod"; // users/oauth/removeMethod/removeOAuthMethod
-import * as r137 from "./users/profile"; // users/profile
-import * as r138 from "./users/requestRankUp"; // users/requestRankUp
-import * as r139 from "./users/setEmail"; // users/setEmail
-import * as r140 from "./users/userExists"; // users/userExists
-import * as r141 from "./users/userFromCode"; // users/userFromCode
+import * as r1 from "./meta/pingpong"; // meta/pingpong
+import * as r2 from "./misc/getLastPolicyUpdate"; // misc/getLastPolicyUpdate
+import * as r3 from "./misc/getProfanityList"; // misc/getProfanityList
+import * as r4 from "./misc/getStats"; // misc/getStats
+import * as r5 from "./misc/markGuidelinesAsRead"; // misc/markGuidelinesAsRead
+import * as r6 from "./misc/markPrivacyPolicyAsRead"; // misc/markPrivacyPolicyAsRead
+import * as r7 from "./misc/markTOSAsRead"; // misc/markTOSAsRead
+import * as r8 from "./misc/reports/getReports"; // misc/reports/getReports
+import * as r9 from "./misc/reports/getReportsByTarget"; // misc/reports/getReportsByTarget
+import * as r10 from "./misc/reports/resolveReport"; // misc/reports/resolveReport
+import * as r11 from "./misc/reports/sendReport"; // misc/reports/sendReport
+import * as r12 from "./misc/setLastPolicyUpdate"; // misc/setLastPolicyUpdate
+import * as r13 from "./misc/setProfanityList"; // misc/setProfanityList
+import * as r14 from "./projects/canUploadProjects"; // projects/canUploadProjects
+import * as r15 from "./projects/canViewProjects"; // projects/canViewProjects
+import * as r16 from "./projects/getProject"; // projects/getProject
+import * as r17 from "./projects/getProjects"; // projects/getProjects
+import * as r18 from "./projects/interactions/getUserStateWrapper"; // projects/interactions/getUserStateWrapper
+import * as r19 from "./projects/interactions/getWhoLoved"; // projects/interactions/getWhoLoved
+import * as r20 from "./projects/interactions/getWhoVoted"; // projects/interactions/getWhoVoted
+import * as r21 from "./projects/interactions/hasLovedAdmin"; // projects/interactions/hasLovedAdmin
+import * as r22 from "./projects/interactions/hasVotedAdmin"; // projects/interactions/hasVotedAdmin
+import * as r23 from "./projects/interactions/loveToggle"; // projects/interactions/loveToggle
+import * as r24 from "./projects/interactions/voteToggle"; // projects/interactions/voteToggle
+import * as r25 from "./projects/modActions/canBeFeatured"; // projects/modActions/canBeFeatured
+import * as r26 from "./projects/modActions/deleteThumb"; // projects/modActions/deleteThumb
+import * as r27 from "./projects/modActions/fixStats"; // projects/modActions/fixStats
+import * as r28 from "./projects/modActions/manualFeature"; // projects/modActions/manualFeature
+import * as r29 from "./projects/modActions/reject/deleteModMessage"; // projects/modActions/reject/deleteModMessage
+import * as r30 from "./projects/modActions/reject/deleteProject"; // projects/modActions/reject/deleteProject
+import * as r31 from "./projects/modActions/reject/dispute"; // projects/modActions/reject/dispute
+import * as r32 from "./projects/modActions/reject/downloadHardRejected"; // projects/modActions/reject/downloadHardRejected
+import * as r33 from "./projects/modActions/reject/hardRejectProject"; // projects/modActions/reject/hardRejectProject
+import * as r34 from "./projects/modActions/reject/modMessage"; // projects/modActions/reject/modMessage
+import * as r35 from "./projects/modActions/reject/modResponse"; // projects/modActions/reject/modResponse
+import * as r36 from "./projects/modActions/reject/restore"; // projects/modActions/reject/restore
+import * as r37 from "./projects/modActions/reject/softReject"; // projects/modActions/reject/softReject
+import * as r38 from "./projects/modActions/toggleAccountCreation"; // projects/modActions/toggleAccountCreation
+import * as r39 from "./projects/modActions/toggleUploading"; // projects/modActions/toggleUploading
+import * as r40 from "./projects/modActions/toggleViewing"; // projects/modActions/toggleViewing
+import * as r41 from "./projects/projectRedirect"; // projects/projectRedirect
+import * as r42 from "./projects/projectWrapper"; // projects/projectWrapper
+import * as r43 from "./projects/search/frontPage"; // projects/search/frontPage
+import * as r44 from "./projects/search/getMyProjects"; // projects/search/getMyProjects
+import * as r45 from "./projects/search/getProjectsByAuthor"; // projects/search/getProjectsByAuthor
+import * as r46 from "./projects/search/getProjectsUnordered"; // projects/search/getProjectsUnordered
+import * as r47 from "./projects/search/getRandom"; // projects/search/getRandom
+import * as r48 from "./projects/search/getRemixes"; // projects/search/getRemixes
+import * as r49 from "./projects/search/searchNew"; // projects/search/searchNew
+import * as r50 from "./projects/search/searchProjects"; // projects/search/searchProjects
+import * as r51 from "./projects/search/searchUsers"; // projects/search/searchUsers
+import * as r52 from "./projects/updateProject"; // projects/updateProject
+import * as r53 from "./projects/uploadProject"; // projects/uploadProject
+import * as r54 from "./users/blockUser"; // users/blockUser
+import * as r55 from "./users/extraInfoStatus"; // users/extraInfoStatus
+import * as r56 from "./users/getMyFeed"; // users/getMyFeed
+import * as r57 from "./users/getPFP"; // users/getPFP
+import * as r58 from "./users/hasBlocked"; // users/hasBlocked
+import * as r59 from "./users/login/changePassword"; // users/login/changePassword
+import * as r60 from "./users/login/createAccount"; // users/login/createAccount
+import * as r61 from "./users/login/filloutSafetyDetails"; // users/login/filloutSafetyDetails
+import * as r62 from "./users/login/logout"; // users/login/logout
+import * as r63 from "./users/login/passwordLogin"; // users/login/passwordLogin
+import * as r64 from "./users/login/resetpassword/reset"; // users/login/resetpassword/reset
+import * as r65 from "./users/login/resetpassword/sendEmail"; // users/login/resetpassword/sendEmail
+import * as r66 from "./users/login/resetpassword/sendVerificationEmail"; // users/login/resetpassword/sendVerificationEmail
+import * as r67 from "./users/login/resetpassword/verifyEmail"; // users/login/resetpassword/verifyEmail
+import * as r68 from "./users/messages/getMessageCount"; // users/messages/getMessageCount
+import * as r69 from "./users/messages/getMessages"; // users/messages/getMessages
+import * as r70 from "./users/messages/getUnreadMessageCount"; // users/messages/getUnreadMessageCount
+import * as r71 from "./users/messages/getUnreadMessages"; // users/messages/getUnreadMessages
+import * as r72 from "./users/messages/markAllMessagesAsRead"; // users/messages/markAllMessagesAsRead
+import * as r73 from "./users/messages/markMessageAsRead"; // users/messages/markMessageAsRead
+import * as r74 from "./users/meta/changeUsername"; // users/meta/changeUsername
+import * as r75 from "./users/meta/customization/getCustomization"; // users/meta/customization/getCustomization
+import * as r76 from "./users/meta/customization/setCustomization"; // users/meta/customization/setCustomization
+import * as r77 from "./users/meta/customization/setCustomizationDisabled"; // users/meta/customization/setCustomizationDisabled
+import * as r78 from "./users/meta/following/follow"; // users/meta/following/follow
+import * as r79 from "./users/meta/following/getFollowers"; // users/meta/following/getFollowers
+import * as r80 from "./users/meta/following/isFollowing"; // users/meta/following/isFollowing
+import * as r81 from "./users/meta/getProjectCountOfUser"; // users/meta/getProjectCountOfUser
+import * as r82 from "./users/meta/getusername"; // users/meta/getusername
+import * as r83 from "./users/meta/privateProfile"; // users/meta/privateProfile
+import * as r84 from "./users/meta/setBio"; // users/meta/setBio
+import * as r85 from "./users/meta/setMyFeaturedProject"; // users/meta/setMyFeaturedProject
+import * as r86 from "./users/meta/setPFP"; // users/meta/setPFP
+import * as r87 from "./users/mod/admin_only/assignPosition"; // users/mod/admin_only/assignPosition
+import * as r88 from "./users/mod/admin_only/banIP"; // users/mod/admin_only/banIP
+import * as r89 from "./users/mod/admin_only/banUserIP"; // users/mod/admin_only/banUserIP
+import * as r90 from "./users/mod/admin_only/changeBadgesMultiple"; // users/mod/admin_only/changeBadgesMultiple
+import * as r91 from "./users/mod/admin_only/changeProjectID"; // users/mod/admin_only/changeProjectID
+import * as r92 from "./users/mod/admin_only/deleteAccount"; // users/mod/admin_only/deleteAccount
+import * as r93 from "./users/mod/admin_only/getAllAccountsWithIP"; // users/mod/admin_only/getAllAccountsWithIP
+import * as r94 from "./users/mod/admin_only/getAllIPs"; // users/mod/admin_only/getAllIPs
+import * as r95 from "./users/mod/admin_only/getEmail"; // users/mod/admin_only/getEmail
+import * as r96 from "./users/mod/admin_only/getUserData"; // users/mod/admin_only/getUserData
+import * as r97 from "./users/mod/admin_only/getUserStats"; // users/mod/admin_only/getUserStats
+import * as r98 from "./users/mod/admin_only/getperformancemongostuff"; // users/mod/admin_only/getperformancemongostuff
+import * as r99 from "./users/mod/admin_only/massBan"; // users/mod/admin_only/massBan
+import * as r100 from "./users/mod/admin_only/setBadges"; // users/mod/admin_only/setBadges
+import * as r101 from "./users/mod/admin_only/setEmailVerified"; // users/mod/admin_only/setEmailVerified
+import * as r102 from "./users/mod/admin_only/setPFP"; // users/mod/admin_only/setPFP
+import * as r103 from "./users/mod/admin_only/verifyFollowers"; // users/mod/admin_only/verifyFollowers
+import * as r104 from "./users/mod/ban"; // users/mod/ban
+import * as r105 from "./users/mod/getAlts"; // users/mod/getAlts
+import * as r106 from "./users/mod/getDisputes"; // users/mod/getDisputes
+import * as r107 from "./users/mod/getMessageThread"; // users/mod/getMessageThread
+import * as r108 from "./users/mod/getadmins"; // users/mod/getadmins
+import * as r109 from "./users/mod/getmods"; // users/mod/getmods
+import * as r110 from "./users/mod/putOnWatchlist"; // users/mod/putOnWatchlist
+import * as r111 from "./users/mod/setBioAdmin"; // users/mod/setBioAdmin
+import * as r112 from "./users/mod/setFeaturedProjectAdmin"; // users/mod/setFeaturedProjectAdmin
+import * as r113 from "./users/mod/setUsername"; // users/mod/setUsername
+import * as r114 from "./users/oauth/addMethod/addOAuthMethod"; // users/oauth/addMethod/addOAuthMethod
+import * as r115 from "./users/oauth/addMethod/githubCallback"; // users/oauth/addMethod/githubCallback
+import * as r116 from "./users/oauth/addMethod/googleCallback"; // users/oauth/addMethod/googleCallback
+import * as r117 from "./users/oauth/addMethod/scratchCallback"; // users/oauth/addMethod/scratchCallback
+import * as r118 from "./users/oauth/addPassword/addPassword"; // users/oauth/addPassword/addPassword
+import * as r119 from "./users/oauth/addPassword/githubCallbackFinal"; // users/oauth/addPassword/githubCallbackFinal
+import * as r120 from "./users/oauth/addPassword/githubCallbackIntermediate"; // users/oauth/addPassword/githubCallbackIntermediate
+import * as r121 from "./users/oauth/addPassword/googleCallbackFinal"; // users/oauth/addPassword/googleCallbackFinal
+import * as r122 from "./users/oauth/addPassword/googleCallbackIntermediate"; // users/oauth/addPassword/googleCallbackIntermediate
+import * as r123 from "./users/oauth/addPassword/scratchCallbackFinal"; // users/oauth/addPassword/scratchCallbackFinal
+import * as r124 from "./users/oauth/addPassword/scratchCallbackIntermediate"; // users/oauth/addPassword/scratchCallbackIntermediate
+import * as r125 from "./users/oauth/createAccount/createOAuthAccount"; // users/oauth/createAccount/createOAuthAccount
+import * as r126 from "./users/oauth/createAccount/githubCallback"; // users/oauth/createAccount/githubCallback
+import * as r127 from "./users/oauth/createAccount/googleCallback"; // users/oauth/createAccount/googleCallback
+import * as r128 from "./users/oauth/createAccount/scratchCallback"; // users/oauth/createAccount/scratchCallback
+import * as r129 from "./users/oauth/getottcode"; // users/oauth/getottcode
+import * as r130 from "./users/oauth/gettokenfromonetimecode"; // users/oauth/gettokenfromonetimecode
+import * as r131 from "./users/oauth/login/githubCallback"; // users/oauth/login/githubCallback
+import * as r132 from "./users/oauth/login/googleCallback"; // users/oauth/login/googleCallback
+import * as r133 from "./users/oauth/login/loginOAuthAccount"; // users/oauth/login/loginOAuthAccount
+import * as r134 from "./users/oauth/login/scratchCallback"; // users/oauth/login/scratchCallback
+import * as r135 from "./users/oauth/removeMethod/removeOAuthMethod"; // users/oauth/removeMethod/removeOAuthMethod
+import * as r136 from "./users/profile"; // users/profile
+import * as r137 from "./users/requestRankUp"; // users/requestRankUp
+import * as r138 from "./users/setEmail"; // users/setEmail
+import * as r139 from "./users/userExists"; // users/userExists
+import * as r140 from "./users/userFromCode"; // users/userFromCode
 
-export const routes: Array<{
-    endpoint?: RouteConfig;
-    default: (app: Express, utils: Utils) => void;
-}> = [
-    r0,
-    r1,
-    r2,
-    r3,
-    r4,
-    r5,
-    r6,
-    r7,
-    r8,
-    r9,
-    r10,
-    r11,
-    r12,
-    r13,
-    r14,
-    r15,
-    r16,
-    r17,
-    r18,
-    r19,
-    r20,
-    r21,
-    r22,
-    r23,
-    r24,
-    r25,
-    r26,
-    r27,
-    r28,
-    r29,
-    r30,
-    r31,
-    r32,
-    r33,
-    r34,
-    r35,
-    r36,
-    r37,
-    r38,
-    r39,
-    r40,
-    r41,
-    r42,
-    r43,
-    r44,
-    r45,
-    r46,
-    r47,
-    r48,
-    r49,
-    r50,
-    r51,
-    r52,
-    r53,
-    r54,
-    r55,
-    r56,
-    r57,
-    r58,
-    r59,
-    r60,
-    r61,
-    r62,
-    r63,
-    r64,
-    r65,
-    r66,
-    r67,
-    r68,
-    r69,
-    r70,
-    r71,
-    r72,
-    r73,
-    r74,
-    r75,
-    r76,
-    r77,
-    r78,
-    r79,
-    r80,
-    r81,
-    r82,
-    r83,
-    r84,
-    r85,
-    r86,
-    r87,
-    r88,
-    r89,
-    r90,
-    r91,
-    r92,
-    r93,
-    r94,
-    r95,
-    r96,
-    r97,
-    r98,
-    r99,
-    r100,
-    r101,
-    r102,
-    r103,
-    r104,
-    r105,
-    r106,
-    r107,
-    r108,
-    r109,
-    r110,
-    r111,
-    r112,
-    r113,
-    r114,
-    r115,
-    r116,
-    r117,
-    r118,
-    r119,
-    r120,
-    r121,
-    r122,
-    r123,
-    r124,
-    r125,
-    r126,
-    r127,
-    r128,
-    r129,
-    r130,
-    r131,
-    r132,
-    r133,
-    r134,
-    r135,
-    r136,
-    r137,
-    r138,
-    r139,
-    r140,
-    r141,
+export const routes: Array<{endpoint?: RouteConfig, default: (app: Express, utils: Utils) => void}> = [
+  r0,
+  r1,
+  r2,
+  r3,
+  r4,
+  r5,
+  r6,
+  r7,
+  r8,
+  r9,
+  r10,
+  r11,
+  r12,
+  r13,
+  r14,
+  r15,
+  r16,
+  r17,
+  r18,
+  r19,
+  r20,
+  r21,
+  r22,
+  r23,
+  r24,
+  r25,
+  r26,
+  r27,
+  r28,
+  r29,
+  r30,
+  r31,
+  r32,
+  r33,
+  r34,
+  r35,
+  r36,
+  r37,
+  r38,
+  r39,
+  r40,
+  r41,
+  r42,
+  r43,
+  r44,
+  r45,
+  r46,
+  r47,
+  r48,
+  r49,
+  r50,
+  r51,
+  r52,
+  r53,
+  r54,
+  r55,
+  r56,
+  r57,
+  r58,
+  r59,
+  r60,
+  r61,
+  r62,
+  r63,
+  r64,
+  r65,
+  r66,
+  r67,
+  r68,
+  r69,
+  r70,
+  r71,
+  r72,
+  r73,
+  r74,
+  r75,
+  r76,
+  r77,
+  r78,
+  r79,
+  r80,
+  r81,
+  r82,
+  r83,
+  r84,
+  r85,
+  r86,
+  r87,
+  r88,
+  r89,
+  r90,
+  r91,
+  r92,
+  r93,
+  r94,
+  r95,
+  r96,
+  r97,
+  r98,
+  r99,
+  r100,
+  r101,
+  r102,
+  r103,
+  r104,
+  r105,
+  r106,
+  r107,
+  r108,
+  r109,
+  r110,
+  r111,
+  r112,
+  r113,
+  r114,
+  r115,
+  r116,
+  r117,
+  r118,
+  r119,
+  r120,
+  r121,
+  r122,
+  r123,
+  r124,
+  r125,
+  r126,
+  r127,
+  r128,
+  r129,
+  r130,
+  r131,
+  r132,
+  r133,
+  r134,
+  r135,
+  r136,
+  r137,
+  r138,
+  r139,
+  r140,
 ];
 
 export function registerRoutes(app: Express, utils: Utils): void {

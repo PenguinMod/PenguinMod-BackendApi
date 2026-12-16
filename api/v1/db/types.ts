@@ -396,9 +396,20 @@ export const OTTCodeSchema = z
             "A one-time token code. Used for when a token exchange is needed in some capacity. Matches the underlying DB representation",
     });
 
+export const IllegalListTypeSchema = z.enum([
+    "illegalWords",
+    "illegalWebsites",
+    "spacedOutWordsOnly",
+    "potentiallyUnsafeWords",
+    "potentiallyUnsafeWordsSpacedOut",
+    "legalExtensions",
+    "unsafeUsernames",
+    "potentiallyUnsafeUsernames",
+]);
+
 export const IllegalListEntrySchema = z
     .object({
-        id: z.string(),
+        id: IllegalListTypeSchema,
         items: z.array(z.string()),
     })
     .meta({
@@ -638,6 +649,7 @@ export type BaseMessage = z.infer<typeof BaseMessageSchema>;
 export type OAuthState = z.infer<typeof OAuthStateSchema>;
 export type OTTCode = z.infer<typeof OTTCodeSchema>;
 
+export type IllegalListType = z.infer<typeof IllegalListTypeSchema>;
 export type IllegalListEntry = z.infer<typeof IllegalListEntrySchema>;
 export type PolicyUpdateInfo = z.infer<typeof PolicyUpdateInfoSchema>;
 export type UserBlock = z.infer<typeof UserBlockSchema>;

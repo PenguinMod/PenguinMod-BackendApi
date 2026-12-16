@@ -78,6 +78,9 @@ export const requireAuth = (
             return;
         }
 
+        // don't cache authenticated endpoints
+        res.setHeader("Cache-Control", "private, no-cache");
+
         res.locals.login = login;
         next();
     },

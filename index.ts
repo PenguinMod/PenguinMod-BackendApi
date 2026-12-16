@@ -53,7 +53,7 @@ app.use(
 );
 app.use(requestIp.mw());
 
-app.use((req, res, next) => {
+app.use((req, _, next) => {
     const parsed = ipaddr.process(
         String(
             process.env.isCFTunnel === "true"
@@ -114,7 +114,7 @@ console.error = (...args): void => {
     );
 };
 
-app.get("/openapi.json", (req, res) => {
+app.get("/openapi.json", (_, res) => {
     res.json(openApiDocument);
 });
 
@@ -149,8 +149,12 @@ export interface Utils {
         ),
     );
 
-    app.get("/robots.txt", function (req, res) {
+    app.get("/robots.txt", function (_, res) {
         res.sendFile(path.join(__dirname, "static/robots.txt"));
+    });
+
+    app.get("/", function (_, res) {
+        res.redirect(process.env.HomeURL || "https://penguinmod.com/");
     });
 
     const utils: Utils = {
@@ -164,7 +168,7 @@ export interface Utils {
         err: Error,
         req: express.Request,
         res: express.Response,
-        next: express.NextFunction,
+        _: express.NextFunction,
     ) {
         if (err instanceof multer.MulterError) {
             switch (err.code) {

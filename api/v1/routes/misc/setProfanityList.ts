@@ -1,64 +1,68 @@
 import type { Application } from "express";
 import type { Utils } from "@/index";
-import { requireAuth } from "@/utils/auth";
+import { AuthHeaderSchema, requireAuth } from "@/utils/auth";
 import { pmUserAuthor, sendAdminLog } from "@/utils/logs";
+
+import { RouteConfig } from "@asteasolutions/zod-to-openapi";
+import { z } from "zod";
+import { validate } from "@/utils/validate";
+import { IllegalListType, IllegalListTypeSchema } from "../../db/types";
+
+export const endpoint = {
+    method: "post",
+    path: "/api/v1/misc/setProfanityList",
+    summary: "Set items of the profanity list",
+    description:
+        "Set the fields of parts of the profanity list (kinda misnomer).",
+    tags: ["Misc"],
+    request: {
+        headers: AuthHeaderSchema,
+        body: {
+            content: {
+                "application/json": {
+                    schema: z.object({
+                        json: z.record(
+                            IllegalListTypeSchema,
+                            z.array(z.string()),
+                        ),
+                    }),
+                },
+            },
+        },
+    },
+    responses: {
+        200: {
+            content: {
+                "application/json": {
+                    schema: z.object({
+                        success: z.literal(true),
+                    }),
+                },
+            },
+        },
+    },
+    security: [{ login: ["token"], clearance: ["admin"] }],
+} satisfies RouteConfig;
 
 export default function (app: Application, utils: Utils): void {
     app.post(
-        "/api/v1/misc/setProfanityList",
+        endpoint.path,
+        validate(endpoint.request),
         ...requireAuth(utils.manager.auth, { require_admin: true }),
-        async function (req, res) {
-            const packet = req.body;
-
+        async function (_, res) {
             const username = res.locals.login.username;
 
-            const words = packet.json;
-
-            function assertStringArrayRecord(
-                value: unknown,
-            ): asserts value is Record<string, string[]> {
-                if (
-                    typeof value !== "object" ||
-                    value === null ||
-                    Array.isArray(value) ||
-                    !Object.values(value).every(
-                        (v) =>
-                            Array.isArray(v) &&
-                            v.every((item) => typeof item === "string"),
-                    )
-                ) {
-                    throw new Error("Invalid record");
-                }
-            }
-
-            assertStringArrayRecord(words);
-
-            const types = [
-                "illegalWords",
-                "illegalWebsites",
-                "spacedOutWordsOnly",
-                "potentiallyUnsafeWords",
-                "potentiallyUnsafeWordsSpacedOut",
-                "legalExtensions",
-                "unsafeUsernames",
-                "potentiallyUnsafeUsernames",
-            ];
-            for (const key in words) {
-                if (!types.includes(key)) {
-                    res.status(400).json({ error: "Invalid key" });
-                    return;
-                }
-            }
+            const words = res.locals.valid.body.json;
 
             let diff = "```diff\n";
             const old = await utils.manager.misc.getIllegalWords();
-            for (const key in words) {
-                const newDiff = words[key].filter(
-                    (x) => !old[key as keyof typeof old]?.includes(x),
-                );
-                const oldDiff = old[key as keyof typeof old].filter(
-                    (x) => !words[key].includes(x),
-                );
+            for (const [key_fake, value] of Object.entries(words)) {
+                const key = key_fake as IllegalListType;
+
+                await utils.manager.misc.setIllegalWords(key, value);
+
+                const newDiff = value.filter((x) => !old[key].includes(x));
+                const oldDiff = old[key].filter((x) => !value.includes(x));
 
                 if (newDiff.length < 1 && oldDiff.length < 1) {
                     continue;
@@ -74,10 +78,6 @@ export default function (app: Application, utils: Utils): void {
                 }
             }
             diff += "```";
-
-            for (const key in words) {
-                await utils.manager.misc.setIllegalWords(key, words[key]);
-            }
 
             sendAdminLog(
                 {
