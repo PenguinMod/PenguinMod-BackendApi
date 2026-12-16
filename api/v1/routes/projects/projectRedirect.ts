@@ -8,7 +8,7 @@ import { ExtProjectData } from "@/api/v1/db/types";
 
 export default function (app: Application, utils: Utils): void {
     const projectTemplate = readFileSync(
-        path.join(__dirname, "@/static/project.html"),
+        path.join(__dirname, "../../../../static/project.html"),
     ).toString();
     app.get("/:id", async function (req, res) {
         const json = await utils.manager.projects.getProjectMetadata(
