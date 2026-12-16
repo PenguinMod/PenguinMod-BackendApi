@@ -28,6 +28,7 @@ import {
     UserData,
 } from "./types";
 import Mailjet from "node-mailjet";
+import B2 from "backblaze-b2";
 
 export class DBController {
     client: MongoClient;
@@ -55,11 +56,9 @@ export class DBController {
 
     minioClient: Minio.Client;
 
-    bb_auth_token: string = "";
-    need_new_bb_auth_token: number = 0;
-    bb_api_url: string = "";
-    bb_download_url: string = "";
-    bb_upload_urls: Record<string, BBUploadURL> = {};
+    b2_client: B2 | undefined = undefined;
+    b2_auth_promise: Promise<B2> | null = null;
+    b2_expires_at: number = 0;
 
     using_backblaze = String(process.env.UseBackblaze) === "true";
 
@@ -333,7 +332,11 @@ export class DBController {
         await this.makeBucket("profile-pictures");
 
         if (this.using_backblaze) {
-            await this.generateBBAuthToken();
+            this.b2_client = new B2({
+                applicationKeyId: String(process.env.BackblazeKeyID),
+                applicationKey: String(process.env.BackblazeKey),
+            });
+            await this.b2_client.authorize();
         }
     }
 
