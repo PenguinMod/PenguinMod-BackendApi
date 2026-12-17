@@ -213,27 +213,6 @@ export const BBUploadURLSchema = z.object({
     index: z.string(),
 });
 
-export const BBFileActionSchema = z.enum(["start", "upload", "hide", "folder"]);
-
-export const BBListFileNamesSchema = z.object({
-    files: z.array(
-        z.object({
-            accountId: z.string(),
-            action: BBFileActionSchema,
-            bucketId: z.string(),
-            contentLength: z.number(),
-            contentSha1: z.string(),
-            contentMd5: z.string(),
-            contentType: z.string(),
-            fileId: z.string(),
-            fileInfo: z.record(z.string(), z.unknown()),
-            fileName: z.string(),
-            uploadTimestamp: z.number(),
-        }),
-    ),
-    nextFileName: z.string(),
-});
-
 export const FeedTypeSchema = z.enum(["remix", "upload"]);
 
 export const FeedItemSchema = z
@@ -621,8 +600,6 @@ export type ProfanityList = z.infer<typeof ProfanityListSchema>;
 export type PolicyUpdates = z.infer<typeof PolicyUpdatesSchema>;
 
 export type BBUploadURL = z.infer<typeof BBUploadURLSchema>;
-export type BBFileAction = z.infer<typeof BBFileActionSchema>;
-export type BBListFileNames = z.infer<typeof BBListFileNamesSchema>;
 
 export type FeedType = z.infer<typeof FeedTypeSchema>;
 export type FeedItem = z.infer<typeof FeedItemSchema>;

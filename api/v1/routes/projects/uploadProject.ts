@@ -298,9 +298,8 @@ export default function (app: Application, utils: Utils): void {
             const assets = [];
 
             for (let i = 0; i < req.files.assets.length; i++) {
-                const asset = readFileSync(req.files.assets[i].path);
                 const id = req.files.assets[i].originalname;
-                assets.push({ id: id, buffer: asset });
+                assets.push({ id: id, path: req.files.assets[i].path });
             }
 
             const projectID = await utils.manager.projects.publishProject(
