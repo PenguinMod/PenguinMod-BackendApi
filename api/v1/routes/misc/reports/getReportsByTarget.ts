@@ -5,7 +5,12 @@ import { ProjectId, UserId } from "@/api/v1/db/new-types";
 import { ReportResponse, ReportResponseSchema } from "./getReports";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
-import { ProjectIdSchema, UserIdSchema } from "@/api/v1/db/types";
+import {
+    ExtProjectData,
+    ProjectIdSchema,
+    UserData,
+    UserIdSchema,
+} from "@/api/v1/db/types";
 import { validate } from "@/utils/validate";
 
 export const endpoint = {
@@ -63,6 +68,12 @@ export default function (app: Application, utils: Utils): void {
 
             const final: ReportResponse[] = [];
 
+            const targetData =
+                (await utils.manager.users.getUserDataByID(target as UserId)) ||
+                (await utils.manager.projects.getProjectMetadata(
+                    target as ProjectId,
+                ));
+
             for (const report of reports) {
                 const pushing = {
                     reporter: report.reporter,
@@ -75,27 +86,18 @@ export default function (app: Application, utils: Utils): void {
                     author: "",
                 };
 
-                // TODO: we should only need these requests once (same target every time). move it out of the loop.
                 if (pushing.type === "user") {
-                    pushing.target =
-                        (
-                            await utils.manager.users.getUserDataByID(
-                                pushing.targetID as UserId,
-                            )
-                        )?.username || "";
+                    pushing.target = (targetData as UserData).username;
                 } else {
-                    const metadata =
-                        await utils.manager.projects.getProjectMetadata(
-                            pushing.targetID as ProjectId,
-                        );
-
-                    if (!metadata) {
+                    if (!targetData) {
                         await utils.manager.reports.resolveReport(pushing.id);
                         continue;
                     }
 
-                    pushing.target = metadata.title;
-                    pushing.author = metadata.author.username;
+                    pushing.target = (targetData as ExtProjectData).title;
+                    pushing.author = (
+                        targetData as ExtProjectData
+                    ).author.username;
                 }
 
                 final.push(pushing);

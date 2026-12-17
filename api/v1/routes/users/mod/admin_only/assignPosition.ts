@@ -4,41 +4,38 @@ import { requireAuth } from "@/utils/auth";
 import { sendAdminUserLog } from "@/utils/logs";
 import { makeUsername } from "@/api/v1/db/new-types";
 
-// TODO: position is spelled wrong here. needs matching frontend change
-
 export default function (app: Application, utils: Utils): void {
     app.post(
-        "/api/v1/users/assignPossition",
+        "/api/v1/users/assignPosition",
         ...requireAuth(utils.manager.auth, { require_admin: true }),
         async function (req, res) {
             const packet = req.body;
 
             const target = makeUsername(String(packet.target));
             const admin = String(packet.admin) === "true";
-            const approver = String(packet.approver) === "true";
+            const moderator = String(packet.approver) === "true";
 
             const username = res.locals.login.username;
 
-            const targetData = await utils.manager.users.getUserData(target);
+            const targetData = await utils.manager.users.setPermissions(
+                target,
+                {
+                    admin,
+                    moderator,
+                },
+            );
+
             if (!targetData) {
-                res.status(400).json({ error: "AccountDoesNotExist" });
-                return;
+                return res.status(400).json({ error: "AccountDoesNotExist" });
             }
-
-            const isAdmin = targetData.admin;
-            const isModerator = targetData.moderator || targetData.admin;
-
-            // TODO: combine to one db request
-            await utils.manager.users.setAdmin(targetData.id, admin);
-            await utils.manager.users.setModerator(targetData.id, approver);
 
             const fields: Record<string, string> = {};
 
-            if (isAdmin !== admin) {
-                fields.Admin = `${isAdmin} -> ${admin}`;
+            if (targetData.admin !== admin) {
+                fields.Admin = `${targetData.admin} -> ${admin}`;
             }
-            if (isModerator !== approver) {
-                fields.Approver = `${isModerator} -> ${approver}`;
+            if (targetData.moderator !== moderator) {
+                fields.Approver = `${targetData.moderator} -> ${moderator}`;
             }
 
             sendAdminUserLog(

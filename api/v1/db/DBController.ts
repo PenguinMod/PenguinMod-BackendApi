@@ -58,8 +58,6 @@ export class DBController {
     mailjet: Mailjet;
 
     constructor() {
-        // TODO: add more indexes
-
         this.client = new MongoClient(
             process.env.MongoUri || "mongodb://localhost:27017",
         );
@@ -361,11 +359,6 @@ export class DBController {
         bucketName: string,
         prefix: string,
     ): Promise<void> {
-        // TODO: this still errors because currently the minio sdk
-        // has an "outdated" version of fast-xml-parser
-        // basically its paging has the wrong limit
-        // so its like "no this is too long"
-        // and then it doesnt page because the JS ecosystem sucks
         const stream = this.minioClient.listObjectsV2(bucketName, prefix, true);
 
         const chunks: string[] = [];

@@ -334,6 +334,13 @@ export class Misc {
             .flat();
     }
 
+    async getSpacedIllegalNeedles(): Promise<string[]> {
+        return (
+            (await this.db.illegalList.findOne({ id: "spacedOutWordsOnly" }))
+                ?.items || []
+        );
+    }
+
     async getMaybeIllegalNeedles(): Promise<string[]> {
         return (
             (
@@ -344,7 +351,16 @@ export class Misc {
         );
     }
 
-    // TODO: implement the spaced out words check
+    async getSpacedMaybeIllegalNeedles(): Promise<string[]> {
+        return (
+            (
+                await this.db.illegalList.findOne({
+                    id: "potentiallyUnsafeWordsSpacedOut",
+                })
+            )?.items || []
+        );
+    }
+
     async illegalWordingError(
         text: string,
         location: string,
@@ -355,8 +371,12 @@ export class Misc {
             ...(await this.getIllegalNeedles()),
             ...(extra_terms ?? []),
         ];
+        const spaced_out_terms = await this.getSpacedIllegalNeedles();
 
-        const needles = findMatches(text, terms);
+        const needles = [
+            ...findMatches(text, terms),
+            ...findMatches(text, spaced_out_terms, /[\p{L}\p{N}+ ]/u),
+        ];
 
         if (needles.length > 0) {
             const highlighted_text = genHighlightedText(text, needles, "red");
@@ -370,7 +390,6 @@ export class Misc {
         return needles.length > 0;
     }
 
-    // TODO: implement the spaced out words check
     async maybeIllegalWordingError(
         text: string,
         location: string,
@@ -381,8 +400,12 @@ export class Misc {
             ...(await this.getMaybeIllegalNeedles()),
             ...(extra_terms ?? []),
         ];
+        const spaced_out_terms = await this.getSpacedMaybeIllegalNeedles();
 
-        const needles = findMatches(text, terms);
+        const needles = [
+            ...findMatches(text, terms),
+            ...findMatches(text, spaced_out_terms, /[\p{L}\p{N}+ ]/u),
+        ];
 
         if (needles.length > 0) {
             const highlighted_text = genHighlightedText(

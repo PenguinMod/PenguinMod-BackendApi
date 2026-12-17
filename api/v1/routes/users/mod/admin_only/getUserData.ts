@@ -33,7 +33,7 @@ export default function (app: Application, utils: Utils): void {
                 }
             }
 
-            const PAGE_SIZE = 100;
+            const PAGE_SIZE = Number(process.env.MaxPageSize);
             const [
                 reports,
                 ips,

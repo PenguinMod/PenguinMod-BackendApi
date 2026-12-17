@@ -116,12 +116,14 @@ export class Users {
         );
     }
 
-    async setAdmin(id: UserId, admin: boolean): Promise<void> {
-        await this.db.users.updateOne({ id }, { $set: { admin: admin } });
-    }
-
-    async setModerator(id: UserId, moderator: boolean): Promise<void> {
-        await this.db.users.updateOne({ id }, { $set: { moderator } });
+    async setPermissions(
+        username: Username,
+        { admin, moderator }: { admin: boolean; moderator: boolean },
+    ): Promise<UserData | null> {
+        return await this.db.users.findOneAndUpdate(
+            { username },
+            { $set: { admin, moderator } },
+        );
     }
 
     async getAllAdmins(): Promise<{ id: string; username: Username }[]> {
