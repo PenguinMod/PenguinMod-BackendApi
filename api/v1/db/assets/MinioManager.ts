@@ -15,8 +15,8 @@ export class MinioManager implements AssetManager {
         return this.db.listWithPrefix(this.bucket_name, prefix);
     }
 
-    async save(name: string, file: Buffer): Promise<void> {
-        await this.db.minioClient.putObject(this.bucket_name, name, file);
+    async save(name: string, path: string): Promise<void> {
+        await this.db.minioClient.fPutObject(this.bucket_name, name, path);
     }
 
     async renameObjects(

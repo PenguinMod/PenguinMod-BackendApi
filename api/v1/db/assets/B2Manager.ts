@@ -38,10 +38,7 @@ export class B2Manager implements AssetManager {
         );
     }
 
-    // TODO: when uploading a project, the assets are already in the fs.
-    // this sdk allows us to stream from the fs. we should do that instead
-    // of reading into mem, then writing back to b2.
-    async save(name: string, file: Buffer): Promise<void> {
+    async save(name: string, path: string): Promise<void> {
         if (!this.bucket) {
             throw new Error("Not initialized!");
         }
@@ -49,7 +46,7 @@ export class B2Manager implements AssetManager {
         // TODO: figure out file type and tell b2 that
         await this.bucket.upload({
             fileName: name,
-            source: new b2.BufferSource(file),
+            source: new b2.FileSource(path),
         });
     }
 
