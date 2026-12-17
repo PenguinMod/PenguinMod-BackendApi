@@ -6,11 +6,7 @@ export interface AssetManager {
      */
     listNamesWithPrefix(prefix: string, n: number): Promise<string[]>;
     save(name: string, file: Buffer): Promise<void>;
-    /**
-     * @param prefix
-     * @param n MINIMUM number of items to rename
-     */
-    deleteMultipleObjects(prefix: string, n: number): Promise<void>;
+    deleteMultipleObjects(prefix: string): Promise<void>;
     /**
      * @param old_prefix
      * @param new_prefix

@@ -41,8 +41,8 @@ export class MinioManager implements AssetManager {
         );
     }
 
-    async deleteMultipleObjects(prefix: string, _: number): Promise<void> {
-        const objects_list = await this.listNamesWithPrefix(prefix, _);
+    async deleteMultipleObjects(prefix: string): Promise<void> {
+        const objects_list = await this.listNamesWithPrefix(prefix, 123);
         await this.db.minioClient.removeObjects(this.bucket_name, objects_list);
     }
 

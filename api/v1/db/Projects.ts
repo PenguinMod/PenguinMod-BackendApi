@@ -144,7 +144,7 @@ export class Projects {
         if (data !== null) {
             await this.db.minioClient.putObject("projects", id, data.project);
 
-            await this.db.asset_manager.deleteMultipleObjects(`${id}_`, 1000);
+            await this.db.asset_manager.deleteMultipleObjects(`${id}_`);
 
             // TODO: instead of doing this just replace the ones that were edited
             // potentially we could just see which ones are new/not in use, since asset ids are meant to be the hash of the file?
@@ -725,7 +725,7 @@ export class Projects {
 
         await this.removeEvilProjectReferences(id);
 
-        await this.db.asset_manager.deleteMultipleObjects(`${id}_`, 1000);
+        await this.db.asset_manager.deleteMultipleObjects(`${id}_`);
     }
 
     async hardRejectProject(id: ProjectId): Promise<void> {
