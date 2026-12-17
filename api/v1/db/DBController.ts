@@ -2,12 +2,7 @@ import "dotenv/config";
 import { MongoClient } from "mongodb";
 import * as mongodb from "mongodb";
 import * as Minio from "minio";
-import { ulid } from "ulid";
-import { createHash } from "node:crypto";
-import { retryIfFailure } from "@/utils/misc";
 import {
-    BBListFileNames,
-    BBUploadURL,
     FeedItem,
     FollowingData,
     IllegalListEntry,
@@ -28,7 +23,9 @@ import {
     UserData,
 } from "./types";
 import Mailjet from "node-mailjet";
-import B2 from "backblaze-b2";
+import { AssetManager } from "./assets/AssetManager";
+import { B2Manager } from "./assets/B2Manager";
+import { MinioManager } from "./assets/MinioManager";
 
 export class DBController {
     client: MongoClient;
@@ -56,11 +53,7 @@ export class DBController {
 
     minioClient: Minio.Client;
 
-    b2_client: B2 | undefined = undefined;
-    b2_auth_promise: Promise<B2> | null = null;
-    b2_expires_at: number = 0;
-
-    using_backblaze = String(process.env.UseBackblaze) === "true";
+    asset_manager: AssetManager;
 
     mailjet: Mailjet;
 
@@ -123,6 +116,12 @@ export class DBController {
             apiKey: process.env.MJApiKeyPublic,
             apiSecret: process.env.MJApiKeyPrivate,
         });
+
+        if (String(process.env.UseBackblaze) === "true") {
+            this.asset_manager = new B2Manager();
+        } else {
+            this.asset_manager = new MinioManager(this);
+        }
     }
 
     async init(): Promise<void> {
@@ -331,326 +330,7 @@ export class DBController {
         // pfp bucket
         await this.makeBucket("profile-pictures");
 
-        if (this.using_backblaze) {
-            this.b2_client = new B2({
-                applicationKeyId: String(process.env.BackblazeKeyID),
-                applicationKey: String(process.env.BackblazeKey),
-            });
-            await this.b2_client.authorize();
-        }
-    }
-
-    async generateBBAuthToken(): Promise<void> {
-        const key_id = process.env.BackblazeKeyID;
-        const key = process.env.BackblazeKey;
-
-        const auth_header =
-            "Basic" + Buffer.from(key_id + ":" + key).toString("base64");
-
-        const headers = new Headers();
-        headers.set("Authorization", auth_header);
-
-        const results = await fetch(
-            "https://api.backblazeb2.com/b2api/v4/b2_authorize_account",
-            {
-                headers,
-            },
-        ).then((res) => res.json());
-
-        this.bb_auth_token = results.authorizationToken;
-
-        const hour = 1000 * 60 * 60;
-        const day = hour * 24;
-        this.need_new_bb_auth_token = Date.now() + day - hour;
-
-        const sa = results.apiInfo.storageApi;
-        this.bb_api_url = sa.apiUrl;
-        this.bb_download_url =
-            String(process.env.UseCustomBackblazeDownloadUrl) === "true"
-                ? process.env.BackblazeDownloadUrl
-                : sa.downloadUrl;
-
-        this.bb_upload_urls = {};
-        await this.generateBBUploadURL();
-    }
-
-    async generateBBUploadURL(): Promise<BBUploadURL | null> {
-        const headers = new Headers();
-        headers.set("Authorization", await this.getBBAuthToken());
-
-        const hour = 1000 * 60 * 60;
-        const day = hour * 24;
-        const need_new = Date.now() + day - hour;
-
-        try {
-            const results = await fetch(
-                `${this.bb_api_url}/b2api/v4/b2_get_upload_url?bucketId=${process.env.BackblazeBucketID}`,
-                {
-                    headers,
-                },
-            ).then((res) => res.json());
-
-            const index = ulid();
-
-            this.bb_upload_urls[index] = {
-                url: results.uploadUrl,
-                token: results.authorizationToken,
-                expires: need_new,
-                in_use: false,
-                index,
-            };
-
-            return this.bb_upload_urls[index];
-        } catch (e) {
-            console.error(`failed to get BB upload url: ${e}`);
-            return null;
-        }
-    }
-
-    async getBBAuthToken(): Promise<string> {
-        if (this.need_new_bb_auth_token <= Date.now()) {
-            await this.generateBBAuthToken();
-        }
-
-        return this.bb_auth_token;
-    }
-
-    async getBBUploadUrl(): Promise<BBUploadURL | null> {
-        for (const key in this.bb_upload_urls) {
-            const url_data = this.bb_upload_urls[key];
-            if (Date.now() > url_data.expires) {
-                this.removeBBUrl(url_data);
-                continue;
-            }
-
-            if (!url_data.in_use) {
-                // i dont trust JS object shenanigans... its probably a reference,
-                // but better safe than sorry
-                this.bb_upload_urls[key].in_use = true;
-                return url_data;
-            }
-        }
-
-        const data = await this.generateBBUploadURL();
-
-        if (!data) {
-            return null;
-        }
-
-        this.bb_upload_urls[data.index].in_use = true;
-        return data;
-    }
-
-    async doneWithBBUpload(url_data: BBUploadURL): Promise<void> {
-        this.bb_upload_urls[url_data.index].in_use = false;
-    }
-
-    async removeBBUrl(url_data: BBUploadURL): Promise<void> {
-        delete this.bb_upload_urls[url_data.index];
-    }
-
-    async listDataWithPrefixBackblaze(
-        prefix: string,
-        n: number = 1000,
-    ): Promise<BBListFileNames> {
-        // n is default 1k because max per class c is 1k, so we don't wanna go above that.
-        // if we do, it charges us for 2 instead of 1.
-        // we shouldn't have that many assets anyways.
-
-        const headers = new Headers();
-        headers.set("Authorization", await this.getBBAuthToken());
-
-        const bucketID = process.env.BackblazeBucketID;
-
-        const results = [];
-        let startFileName = "";
-
-        while (n !== 0) {
-            const num = n > 10000 ? 10000 : n;
-
-            let url =
-                this.bb_api_url +
-                `/b2api/v4/b2_list_file_names?bucketId=${bucketID}&maxFileCount=${num}&prefix=${encodeURIComponent(prefix)}`;
-
-            if (startFileName) {
-                url += `&startFileName=${encodeURIComponent(startFileName)}`;
-            }
-
-            const res = (await retryIfFailure(
-                () =>
-                    fetch(url, {
-                        headers,
-                    }).then((res) => res.json()),
-                3,
-                300,
-            )) as BBListFileNames;
-
-            results.push(...res.files);
-
-            n -= num;
-
-            startFileName = res.nextFileName;
-        }
-
-        return {
-            files: results,
-            nextFileName: startFileName,
-        };
-    }
-
-    async listNamesWithPrefixBackblaze(
-        prefix: string,
-        n: number = 1000,
-    ): Promise<string[]> {
-        return (await this.listDataWithPrefixBackblaze(prefix, n)).files.map(
-            (file) => file.fileName,
-        );
-    }
-
-    async saveToBackblaze(name: string, file: Buffer): Promise<boolean> {
-        const upload = async (): Promise<boolean> => {
-            const url_data = await this.getBBUploadUrl();
-
-            if (!url_data) {
-                throw new Error("can't find bb upload url");
-            }
-
-            const upload_url = url_data.url;
-            const auth_token = url_data.token;
-
-            const headers = new Headers();
-            headers.set("Authorization", auth_token);
-            headers.set("X-Bz-File-Name", encodeURIComponent(name));
-            headers.set("Content-Type", "b2/x-auto");
-            headers.set("Content-Length", String(file.length));
-
-            const hash = createHash("sha1");
-            hash.update(file);
-            headers.set("X-Bz-Content-Sha1", hash.digest("hex"));
-
-            try {
-                const result = await fetch(upload_url, {
-                    method: "POST",
-                    headers,
-                    body: new Uint8Array(file),
-                });
-
-                if (!result.ok) {
-                    this.removeBBUrl(url_data);
-                    throw new Error("Backblaze upload failed");
-                }
-
-                this.doneWithBBUpload(url_data);
-                return true;
-            } catch (e) {
-                this.removeBBUrl(url_data);
-                throw e;
-            }
-        };
-
-        try {
-            return await retryIfFailure(upload, 2, 200, (e) =>
-                console.warn(`Backblaze upload failed, retrying: ${e}`),
-            );
-        } catch (e) {
-            // TODO: log to webhook and ping either Ian or devs
-            console.error("Backblaze IS NOT SAVING!!!!!", e);
-            return false;
-        }
-    }
-
-    getBackblazeDownloadUrl(name: string): string {
-        return `${this.bb_download_url}/file/${process.env.BackblazeBucketName}/${name}`;
-    }
-
-    async renameObjectBackblaze(
-        old_name: string,
-        new_name: string,
-    ): Promise<void> {
-        const id = await this.getBBFileID(old_name);
-
-        await this.copyObjectBackblazeID(id, new_name);
-        await this.deleteFileBackblazeID(old_name, id);
-    }
-
-    async copyObjectBackblazeID(
-        file_id: string,
-        new_name: string,
-    ): Promise<void> {
-        const auth_token = await this.getBBAuthToken();
-        const api_url = this.bb_api_url;
-
-        const headers = new Headers();
-        headers.set("Authorization", auth_token);
-
-        const body = JSON.stringify({
-            sourceFileId: file_id,
-            destinationBucketId: process.env.BackblazeBucketID,
-            fileName: new_name,
-            metadataDirective: "COPY",
-        });
-
-        const url = api_url + "/b2api/v4/b2_copy_file";
-
-        const result = await fetch(url, {
-            method: "POST",
-            headers,
-            body,
-        });
-
-        if (!result.ok) {
-            console.error(
-                `FAILED TO COPY!!!! VERY BAD!!! ${JSON.stringify(await result.json())}`,
-            );
-        }
-    }
-
-    async deleteFileBackblazeID(
-        fileName: string,
-        fileId: string,
-    ): Promise<void> {
-        const auth_token = await this.getBBAuthToken();
-        const api_url = this.bb_api_url;
-
-        const headers = new Headers();
-        headers.set("Authorization", auth_token);
-
-        const body = JSON.stringify({
-            fileName,
-            fileId,
-            bypassGovernance: false,
-        });
-
-        const url = api_url + "/b2api/v4/b2_delete_file_version";
-
-        const result = await fetch(url, {
-            method: "POST",
-            headers,
-            body,
-        });
-
-        if (!result.ok) {
-            const data = await result.json();
-            if (data.code !== "file_not_present") {
-                console.warn(`Failed to delete file ${JSON.stringify(data)}`);
-            }
-        }
-    }
-
-    async getBBFileID(name: string): Promise<string> {
-        // boy do i hate backblaze
-        return (await this.listNamesWithPrefixBackblaze(name, 1))[0];
-    }
-
-    async deleteMultipleObjectsBackblaze(
-        prefix: string,
-        n = 1000,
-    ): Promise<void> {
-        const objects = await this.listDataWithPrefixBackblaze(prefix, n);
-
-        for (const obj of objects.files) {
-            await this.deleteFileBackblazeID(obj.fileName, obj.fileId);
-        }
+        await this.asset_manager.init();
     }
 
     async makeBucket(bucketName: string): Promise<void> {
@@ -696,9 +376,10 @@ export class DBController {
                     chunks.push(chunk.name);
                 }
             });
-            stream.on("error", (err) =>
-                console.error(`Error listing objects: ${err}`),
-            );
+            stream.on("error", (err) => {
+                console.error(`Error listing objects: ${err}`);
+                reject(err);
+            });
             stream.on("end", () => {
                 const names = chunks.map((chunk) => {
                     return chunk.split("_")[1];

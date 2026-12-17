@@ -71,23 +71,7 @@ export class Projects {
         for (const asset of assetBuffers) {
             const name = `${id}_${asset.id}`;
 
-            if (this.db.using_backblaze) {
-                const success = await this.db.saveToBackblaze(
-                    name,
-                    asset.buffer,
-                );
-                if (!success) {
-                    // TODO: delete the stuff we put in maybe?
-                    return null;
-                }
-            } else {
-                // TODO: figure out if theres a way to see if this succeeded
-                await this.db.minioClient.putObject(
-                    "project-assets",
-                    name,
-                    asset.buffer,
-                );
-            }
+            await this.db.asset_manager.save(name, asset.buffer);
         }
 
         await this.db.projects.insertOne({
@@ -160,11 +144,7 @@ export class Projects {
         if (data !== null) {
             await this.db.minioClient.putObject("projects", id, data.project);
 
-            if (this.db.using_backblaze) {
-                await this.db.deleteMultipleObjectsBackblaze(id);
-            } else {
-                await this.db.deleteMultipleObjects("project-assets", id);
-            }
+            await this.db.asset_manager.deleteMultipleObjects(`${id}_`, 1000);
 
             // TODO: instead of doing this just replace the ones that were edited
             // potentially we could just see which ones are new/not in use, since asset ids are meant to be the hash of the file?
@@ -172,18 +152,7 @@ export class Projects {
             for (const asset of data.assets) {
                 const name = `${id}_${asset.id}`;
 
-                if (this.db.using_backblaze) {
-                    // TODO: handle when this fails better
-                    if (!(await this.db.saveToBackblaze(name, asset.buffer))) {
-                        return false;
-                    }
-                } else {
-                    await this.db.minioClient.putObject(
-                        "project-assets",
-                        name,
-                        asset.buffer,
-                    );
-                }
+                await this.db.asset_manager.save(name, asset.buffer);
             }
         }
 
@@ -520,39 +489,12 @@ export class Projects {
         }
     }
 
-    async getProjectAssets(
+    getProjectAssets(
         id: ProjectId,
     ): Promise<
         { id: string; buffer: Buffer }[] | { id: string; url: string }[]
     > {
-        const search_term = `${id}_`;
-        const items = this.db.using_backblaze
-            ? await this.db.listNamesWithPrefixBackblaze(search_term)
-            : await this.db.listWithPrefix("project-assets", search_term);
-
-        if (this.db.using_backblaze) {
-            const result = [];
-            for (const item of items) {
-                const id = item.slice(search_term.length);
-
-                result.push({ id, url: this.db.getBackblazeDownloadUrl(item) });
-            }
-            return result;
-        } else {
-            const result = [];
-            for (const item of items) {
-                const id = item.slice(search_term.length);
-
-                result.push({
-                    id,
-                    buffer: await this.db.readObjectFromBucket(
-                        "project-assets",
-                        item,
-                    ),
-                });
-            }
-            return result;
-        }
+        return this.db.asset_manager.getObjects(`${id}_`, 1000);
     }
 
     async getProjectMetadata(id: ProjectId): Promise<ExtProjectData | null> {
@@ -783,11 +725,7 @@ export class Projects {
 
         await this.removeEvilProjectReferences(id);
 
-        if (this.db.using_backblaze) {
-            this.db.deleteMultipleObjectsBackblaze(id);
-        } else {
-            this.db.deleteMultipleObjects("project-assets", id);
-        }
+        await this.db.asset_manager.deleteMultipleObjects(`${id}_`, 1000);
     }
 
     async hardRejectProject(id: ProjectId): Promise<void> {
@@ -899,25 +837,8 @@ export class Projects {
         await this.db.renameObjectMinio("projects", original_id, new_id);
 
         const search_term = `${original_id}_`;
-        const assets = this.db.using_backblaze
-            ? await this.db.listNamesWithPrefixBackblaze(search_term)
-            : await this.db.listWithPrefix("project-assets", search_term);
-        for (const asset of assets) {
-            const asset_id = asset.split("_")[1];
-
-            if (this.db.using_backblaze) {
-                await this.db.renameObjectBackblaze(
-                    asset,
-                    `${new_id}_${asset_id}`,
-                );
-            } else {
-                await this.db.renameObjectMinio(
-                    "project-assets",
-                    asset,
-                    `${new_id}_${asset_id}`,
-                );
-            }
-        }
+        const new_term = `${new_id}_`;
+        await this.db.asset_manager.renameObjects(search_term, new_term, 1000);
         await this.db.users.updateMany(
             { favoriteProjectID: original_id },
             { $set: { favoriteProjectID: new_id } },

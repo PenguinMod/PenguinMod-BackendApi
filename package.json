@@ -25,8 +25,8 @@
     },
     "dependencies": {
         "@asteasolutions/zod-to-openapi": "^9.1.0",
+        "@backblaze-labs/b2-sdk": "^0.7.0",
         "@scalar/express-api-reference": "^0.10.43",
-        "backblaze-b2": "^1.7.1",
         "bcrypt": "^6.0.0",
         "body-parser": "^1.20.4",
         "colors": "^1.4.0",
