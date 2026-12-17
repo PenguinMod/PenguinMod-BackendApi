@@ -1,11 +1,10 @@
 import { Application } from "express";
 import { requireAuth } from "@/utils/auth";
 import { Utils } from "@/index";
-import { file_size_limit, unlinkMulter } from "@/utils/misc";
+import { file_size_limit } from "@/utils/misc";
 import { protobufToJson } from "pmp-protobuf";
 import { projectId } from "@/api/v1/db/new-types";
 import { sendCreationLog, watchlist } from "@/utils/logs";
-import { readFileSync } from "fs";
 import sharp from "sharp";
 import { RouteConfig } from "@asteasolutions/zod-to-openapi";
 import z from "zod";
@@ -119,7 +118,6 @@ export default function (app: Application, utils: Utils): void {
             { name: "assets", maxCount: Number(process.env.MaxFilesUpload) },
         ]),
         file_size_limit,
-        unlinkMulter,
         validate({
             body: {
                 content: {
@@ -207,7 +205,7 @@ export default function (app: Application, utils: Utils): void {
             }
 
             // the jsonfile is in protobuf format so convert it to json
-            const protobufFile = readFileSync(req.files.jsonFile[0].path);
+            const protobufFile = req.files.jsonFile[0].buffer;
             let jsonFile;
             try {
                 jsonFile = protobufToJson(protobufFile);
@@ -275,7 +273,7 @@ export default function (app: Application, utils: Utils): void {
                 Date.now(),
             );
 
-            const unsized_thumbnail = readFileSync(req.files.thumbnail[0].path);
+            const unsized_thumbnail = req.files.thumbnail[0].buffer;
 
             let thumbnail;
             try {
@@ -299,7 +297,7 @@ export default function (app: Application, utils: Utils): void {
 
             for (let i = 0; i < req.files.assets.length; i++) {
                 const id = req.files.assets[i].originalname;
-                assets.push({ id: id, path: req.files.assets[i].path });
+                assets.push({ id: id, buffer: req.files.assets[i].buffer });
             }
 
             const projectID = await utils.manager.projects.publishProject(

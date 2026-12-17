@@ -24,7 +24,7 @@ if (!process.env.PORT) {
 const PORT = Number(process.env.PORT) || 8080;
 
 const upload = multer({
-    dest: "tmp/uploads/",
+    storage: multer.memoryStorage(),
     limits: {
         fileSize: (Number(process.env.UploadSize) * 1.75 || 5) * 1024 * 1024,
     }, // 5mb - max size per asset

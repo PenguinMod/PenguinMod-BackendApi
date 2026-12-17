@@ -2,8 +2,6 @@ import { Application } from "express";
 import { requireAuth } from "@/utils/auth";
 import Magic from "mmmagic";
 import { Utils } from "@/index";
-import { unlinkMulter } from "@/utils/misc";
-import { readFileSync } from "fs";
 import sharp from "sharp";
 
 const magic = new Magic.Magic(Magic.MAGIC_MIME_TYPE);
@@ -13,26 +11,25 @@ export default function (app: Application, utils: Utils): void {
         "/api/v1/users/setpfp",
         ...requireAuth(utils.manager.auth),
         utils.upload.single("picture"),
-        unlinkMulter,
         async function (req, res) {
-            const pictureName = req.file;
+            const pictureFile = req.file;
 
             const id = res.locals.login.id;
 
-            if (!pictureName) {
+            if (!pictureFile) {
                 return res
                     .status(400)
                     .json({ error: "No picture was provided" });
             }
 
             if (
-                pictureName.size >
+                pictureFile.size >
                 (Number(process.env.UploadSize) || 5) * 1024 * 1024
             ) {
                 return res.status(400).json({ error: "File too large" });
             }
 
-            const picture = readFileSync(pictureName.path);
+            const picture = pictureFile.buffer;
 
             const allowedImages = ["image/png", "image/jpeg"];
             const allowedAnimated = ["image/gif", "image/webp"];

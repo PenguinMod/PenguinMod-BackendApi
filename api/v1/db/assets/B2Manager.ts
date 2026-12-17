@@ -38,7 +38,7 @@ export class B2Manager implements AssetManager {
         );
     }
 
-    async save(name: string, path: string): Promise<void> {
+    async save(name: string, buffer: Buffer): Promise<void> {
         if (!this.bucket) {
             throw new Error("Not initialized!");
         }
@@ -46,7 +46,7 @@ export class B2Manager implements AssetManager {
         // TODO: figure out file type and tell b2 that
         await this.bucket.upload({
             fileName: name,
-            source: new b2.FileSource(path),
+            source: new b2.BufferSource(buffer),
         });
     }
 

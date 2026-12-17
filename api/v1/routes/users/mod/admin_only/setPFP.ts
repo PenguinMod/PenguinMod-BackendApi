@@ -1,10 +1,8 @@
 import { requireAuth } from "@/utils/auth";
 import sharp from "sharp";
 import Magic from "mmmagic";
-import { readFileSync } from "fs";
 import { Application } from "express";
 import { Utils } from "@/index";
-import { unlinkMulter } from "@/utils/misc";
 import { pmUserAuthor, sendAdminLog } from "@/utils/logs";
 import { makeUsername } from "@/api/v1/db/new-types";
 const magic = new Magic.Magic(Magic.MAGIC_MIME_TYPE);
@@ -14,15 +12,14 @@ export default function (app: Application, utils: Utils): void {
         "/api/v1/users/setpfpadmin",
         ...requireAuth(utils.manager.auth, { require_admin: true }),
         utils.upload.single("picture"),
-        unlinkMulter,
         async function (req, res) {
             const packet = req.body;
 
             const target = makeUsername(String(packet.target));
 
-            const pictureName = req.file;
+            const pictureFile = req.file;
 
-            if (!pictureName) {
+            if (!pictureFile) {
                 return res.status(400).json({ error: "InvalidPicture" });
             }
 
@@ -34,13 +31,13 @@ export default function (app: Application, utils: Utils): void {
             }
 
             if (
-                pictureName.size >
+                pictureFile.size >
                 (Number(process.env.UploadSize) || 5) * 1024 * 1024
             ) {
                 return res.status(400).json({ error: "File too large" });
             }
 
-            const picture = readFileSync(pictureName.path);
+            const picture = pictureFile.buffer;
 
             const allowedImages = ["image/png", "image/jpeg"];
             const allowedAnimated = ["image/gif", "image/webp"];

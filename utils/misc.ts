@@ -1,5 +1,3 @@
-import express from "express";
-import fs from "fs/promises";
 import cors from "cors";
 import disposableDomains from "disposable-email-domains";
 import { AuthHandler } from "./auth";
@@ -8,46 +6,6 @@ const disposableDomainsSet = new Set(disposableDomains);
 
 export function handle_page(page: unknown): number {
     return Math.max(0, Number(page) || 0);
-}
-
-export function unlinkMulter(
-    req: express.Request,
-    res: express.Response,
-    next: express.NextFunction,
-): void {
-    const files = [
-        ...(req.file ? [req.file] : []),
-        ...(Array.isArray(req.files) ? req.files : []),
-        ...(req.files && !Array.isArray(req.files)
-            ? Object.values(req.files).flat()
-            : []),
-    ];
-
-    const paths = files.map((file) => file.path);
-
-    let cleaned = false;
-
-    async function cleanup(): Promise<void> {
-        if (cleaned) {
-            return;
-        }
-        cleaned = true;
-
-        await Promise.all(
-            paths.map((path) =>
-                fs.unlink(path).catch((err) => {
-                    if (err.code !== "ENOENT") {
-                        console.error("Failed to delete uploaded file:", err);
-                    }
-                }),
-            ),
-        );
-    }
-
-    res.once("finish", cleanup);
-    res.once("close", cleanup);
-
-    next();
 }
 
 export function escapeXML(unsafe: string): string {

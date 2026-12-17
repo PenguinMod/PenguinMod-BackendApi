@@ -40,7 +40,7 @@ export class Projects {
 
     async publishProject(
         projectBuffer: Buffer,
-        assetBuffers: { path: string; id: string }[],
+        assetBuffers: { buffer: Buffer; id: string }[],
         author: UserId,
         author_rank: number,
         title: string,
@@ -71,7 +71,7 @@ export class Projects {
         for (const asset of assetBuffers) {
             const name = `${id}_${asset.id}`;
 
-            await this.db.asset_manager.save(name, asset.path);
+            await this.db.asset_manager.save(name, asset.buffer);
         }
 
         await this.db.projects.insertOne({
@@ -112,7 +112,7 @@ export class Projects {
         id: ProjectId,
         data: {
             project: Buffer;
-            assets: { id: string; path: string }[];
+            assets: { id: string; buffer: Buffer }[];
         } | null,
         title: string,
         imageBuffer: Buffer | null,
@@ -152,7 +152,7 @@ export class Projects {
             for (const asset of data.assets) {
                 const name = `${id}_${asset.id}`;
 
-                await this.db.asset_manager.save(name, asset.path);
+                await this.db.asset_manager.save(name, asset.buffer);
             }
         }
 
