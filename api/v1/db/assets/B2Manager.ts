@@ -22,9 +22,14 @@ export class B2Manager implements AssetManager {
         const res = await this.b2.authorize();
         if (String(process.env.UseCustomBackblazeDownloadUrl) !== "true") {
             this.download_url = res.apiInfo.storageApi.downloadUrl;
+        } else if (!process.env.BackblazeDownloadUrl) {
+            throw new Error("Missing backblaze download url!");
         }
 
-        this.bucket = await this.b2.getBucket(process.env.BackblazeBucketName!);
+        if (!process.env.BackblazeBucketName) {
+            throw new Error("Missing Backblaze bucket name!");
+        }
+        this.bucket = await this.b2.getBucket(process.env.BackblazeBucketName);
     }
 
     async listNamesWithPrefix(prefix: string, n: number): Promise<string[]> {
@@ -131,22 +136,23 @@ export class B2Manager implements AssetManager {
         }
 
         const results: b2.ListedFileVersion[] = [];
-        let startFileName = null;
+        let startFileName: string | null = null;
 
         while (n > 0) {
-            const num = n > 10000 ? 10000 : n;
-
             const res: b2.ListFileNamesResponse =
                 await this.bucket.listFileNames({
                     ...(startFileName ? { startFileName } : {}),
-                    pageSize: num,
+                    pageSize: Math.min(n, 10000),
                     prefix,
                 });
 
             results.push(...res.files);
-            startFileName = res.nextFileName;
-
             n -= res.files.length;
+
+            if (!res.nextFileName) {
+                break;
+            }
+            startFileName = res.nextFileName;
         }
 
         return results;
