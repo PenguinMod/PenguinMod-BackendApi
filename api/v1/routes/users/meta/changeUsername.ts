@@ -47,7 +47,7 @@ export default function (app: Application, utils: Utils): void {
                     userData,
                 )
             ) {
-                // function already errors
+                res.status(400).json({ error: "IllegalWordsUsed" });
                 return;
             }
 

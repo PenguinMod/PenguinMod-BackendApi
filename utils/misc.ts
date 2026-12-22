@@ -82,6 +82,7 @@ export function findMatches(
     text: string,
     needles: string[],
     keep: RegExp = /[\p{L}\p{N}+]/u,
+    whitespaceOnly: boolean = false,
 ): NeedleMatch[] {
     const ignoreCase = true;
 
@@ -122,9 +123,15 @@ export function findMatches(
             const lastCodePoint = text.codePointAt(lastIdx)!;
             const end = lastIdx + (lastCodePoint > 0xffff ? 2 : 1);
 
-            results.push({ needle, index: start, length: end - start });
+            if (
+                !whitespaceOnly ||
+                ((start === 0 || /\s/u.test(text[start - 1])) &&
+                    (end === text.length || /\s/u.test(text[end])))
+            ) {
+                results.push({ needle, index: start, length: end - start });
+            }
 
-            // allow overlapping matches
+            // Allow overlapping matches
             pos = stripped.indexOf(cleanNeedle, pos + 1);
         }
     }

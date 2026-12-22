@@ -142,6 +142,9 @@ export class Authentication {
                 await this.manager.misc.illegalWordingError(
                     username,
                     "username",
+                    {
+                        note: "Account not created - perhaps check creation logs for around this time",
+                    },
                     (
                         await this.db.illegalList.findOne({
                             id: "unsafeUsernames",
@@ -151,15 +154,6 @@ export class Authentication {
             ) {
                 return err("IllegalWordingError");
             }
-            await this.manager.misc.maybeIllegalWordingError(
-                username,
-                "username",
-                (
-                    await this.db.illegalList.findOne({
-                        id: "potentiallyUnsafeUsernames",
-                    })
-                )?.items,
-            );
         }
 
         const email = email_data ? email_data.email : null;
@@ -207,6 +201,22 @@ export class Authentication {
         });
 
         await this.db.minioClient.putObject("profile-pictures", id, basePFP);
+
+        if (check_username) {
+            await this.manager.misc.maybeIllegalWordingError(
+                username,
+                "username",
+                {
+                    username,
+                    id,
+                },
+                (
+                    await this.db.illegalList.findOne({
+                        id: "potentiallyUnsafeUsernames",
+                    })
+                )?.items,
+            );
+        }
 
         return ok({ token, id });
     }
