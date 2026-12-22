@@ -213,7 +213,9 @@ export function validateEmail(email: string): boolean {
 }
 
 export function escapeRegex(input: string): string {
-    return String(input).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return String(input)
+        .replaceAll(String.fromCharCode(0), "")
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 export const file_size_limit: AuthHandler = async (
