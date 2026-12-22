@@ -82,6 +82,13 @@ app.use(
         limit: process.env.ServerSize,
     }),
 );
+app.use((req, _, next) => {
+    if (req.method === "POST" && req.body === undefined) {
+        req.body = {};
+    }
+
+    next();
+});
 app.use(
     express.urlencoded({
         limit: process.env.ServerSize,
