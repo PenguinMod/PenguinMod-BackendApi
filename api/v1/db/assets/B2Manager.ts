@@ -55,14 +55,27 @@ export class B2Manager implements AssetManager {
             throw new Error("Not initialized!");
         }
 
+        // if someone finds an exploit to get a user defined prefix, we don't want them to be able
+        // to just delete every project ever instantly
+        // current shortest ID is 5 letters, combined with the _, that gives us a min prefix length
+        // of 6
+        if (prefix.length < 6) {
+            throw new Error("Invalid prefix");
+        }
+
+        const failures: b2.DeleteAllErrorEvent[] = [];
         for await (const event of this.bucket.deleteAll({
             prefix,
         })) {
             if (event.type === "error") {
-                console.warn(
-                    `BB delete file failed: ${event.fileName}. message: ${event.message}`,
-                );
+                failures.push(event);
             }
+        }
+
+        if (failures.length > 0) {
+            console.warn(
+                `Failed to delete multiple b2 objects: prefix: ${prefix}`,
+            );
         }
     }
 
