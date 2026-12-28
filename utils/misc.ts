@@ -81,8 +81,8 @@ export interface NeedleMatch {
 export function findMatches(
     text: string,
     needles: string[],
-    keep: RegExp = /[\p{L}\p{N}+]/u,
     whitespaceOnly: boolean = false,
+    keep: RegExp = /[\p{L}\p{N}+]/u,
 ): NeedleMatch[] {
     const ignoreCase = true;
 
@@ -125,8 +125,8 @@ export function findMatches(
 
             if (
                 !whitespaceOnly ||
-                ((start === 0 || /\s/u.test(text[start - 1])) &&
-                    (end === text.length || /\s/u.test(text[end])))
+                ((start === 0 || /[\s\p{P}]/u.test(text[start - 1])) &&
+                    (end === text.length || /[\s\p{P}]/u.test(text[end])))
             ) {
                 results.push({ needle, index: start, length: end - start });
             }

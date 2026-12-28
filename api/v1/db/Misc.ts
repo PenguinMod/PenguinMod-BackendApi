@@ -375,7 +375,7 @@ export class Misc {
 
         const needles = [
             ...findMatches(text, terms),
-            ...findMatches(text, spaced_out_terms, /[\p{L}\p{N}+]/u, true),
+            ...findMatches(text, spaced_out_terms, true),
         ];
 
         if (needles.length > 0) {
@@ -404,7 +404,7 @@ export class Misc {
 
         const needles = [
             ...findMatches(text, terms),
-            ...findMatches(text, spaced_out_terms, /[\p{L}\p{N}+]/u, true),
+            ...findMatches(text, spaced_out_terms, true),
         ];
 
         if (needles.length > 0) {
