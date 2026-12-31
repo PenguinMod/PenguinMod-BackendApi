@@ -60,10 +60,8 @@ export default function (app: Application, utils: Utils): void {
                 return res.status(404).json({ error: "ProjectNotFound" });
             }
 
-            if (
-                (project.author.username !== username || project.hardReject) &&
-                !hasModPerms
-            ) {
+            const isAuthor = project.author.id === res.locals.login.id;
+            if ((!isAuthor || project.hardReject) && !hasModPerms) {
                 return res.status(403).json({ error: "Unauthorized" });
             }
 
@@ -186,6 +184,7 @@ export default function (app: Application, utils: Utils): void {
             // resize
             let thumbnail;
             try {
+                // TODO: use mmmagic to verify this is a valid image?
                 thumbnail = unsized_thumbnail
                     ? await sharp(unsized_thumbnail, {
                           limitInputPixels: 40_000_000,
@@ -202,10 +201,7 @@ export default function (app: Application, utils: Utils): void {
                     .json({ error: "Invalid thumbnail image" });
             }
 
-            // TODO: use mmmagic to verify this is a valid image
-
-            // upload the project
-            const success = await utils.manager.projects.updateProject(
+            await utils.manager.projects.updateProject(
                 projectID,
                 uploadData,
                 title,
@@ -213,13 +209,8 @@ export default function (app: Application, utils: Utils): void {
                 instructions,
                 notes,
                 String(packet.rating),
+                isAuthor,
             );
-
-            if (!success) {
-                return res
-                    .status(500)
-                    .json({ error: "Failed to update project" });
-            }
 
             sendCreationLog(username, projectID, title, "update", 0x3dc2ad);
 
@@ -230,10 +221,12 @@ export default function (app: Application, utils: Utils): void {
                 });
             }
 
-            await utils.manager.users.setLastUpload(
-                res.locals.login.id,
-                Date.now(),
-            );
+            if (isAuthor) {
+                await utils.manager.users.setLastUpload(
+                    res.locals.login.id,
+                    Date.now(),
+                );
+            }
 
             res.status(200).json({ success: true });
         },

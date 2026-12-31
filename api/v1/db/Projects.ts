@@ -119,7 +119,8 @@ export class Projects {
         instructions: string,
         notes: string,
         rating: string,
-    ): Promise<boolean> {
+        updateLastUpdate: boolean,
+    ): Promise<void> {
         await this.db.projects.updateOne(
             { id: id },
             {
@@ -128,7 +129,7 @@ export class Projects {
                     instructions: instructions,
                     notes: notes,
                     rating: rating,
-                    lastUpdate: Date.now(),
+                    ...(updateLastUpdate ? { lastUpdate: Date.now() } : {}),
                 },
             },
         );
@@ -155,8 +156,6 @@ export class Projects {
                 await this.db.asset_manager.save(name, asset.buffer);
             }
         }
-
-        return true;
     }
 
     async projectView(id: ProjectId, ip: string): Promise<void> {
