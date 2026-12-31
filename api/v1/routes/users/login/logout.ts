@@ -5,7 +5,7 @@ import { requireAuth } from "@/utils/auth";
 export default function (app: Application, utils: Utils): void {
     app.post(
         "/api/v1/users/logout",
-        ...requireAuth(utils.manager.auth),
+        ...requireAuth(utils.manager.auth, { allow_banned: true }),
         async function (req, res) {
             await utils.manager.auth.logout(res.locals.login.id);
 

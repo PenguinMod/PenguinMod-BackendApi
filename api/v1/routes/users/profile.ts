@@ -33,7 +33,7 @@ type UserData = {
 export default function (app: Application, utils: Utils): void {
     app.get(
         "/api/v1/users/profile",
-        maybeAuth(utils.manager.auth),
+        maybeAuth(utils.manager.auth, { allow_banned: true }),
         async function (req, res) {
             const packet = req.query;
 

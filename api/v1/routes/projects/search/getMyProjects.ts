@@ -6,7 +6,7 @@ import { handle_page } from "@/utils/misc";
 export default function (app: Application, utils: Utils): void {
     app.get(
         "/api/v1/projects/getmyprojects",
-        ...requireAuth(utils.manager.auth),
+        ...requireAuth(utils.manager.auth, { allow_banned: true }),
         async function (req, res) {
             const packet = req.query;
 
